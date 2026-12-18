@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HW9 - Correlation, the two regression lines, independence and uncorrelation</title>
+  <style>
+    body {
+      margin: 0;
+      background: #fbfaf6;
+      color: #1d1d1b;
+      font: 17px/1.55 Georgia, "Times New Roman", serif;
+    }
+
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 28px 18px 80px;
+    }
+
+    header {
+      border-bottom: 2px solid #1d1d1b;
+      padding-bottom: 10px;
+      margin-bottom: 26px;
+    }
+
+    header .course {
+      font: 13px/1.4 "Courier New", monospace;
+      color: #555;
+    }
+
+    h1 {
+      font-size: 30px;
+      line-height: 1.2;
+      margin: 6px 0 8px;
+      font-weight: normal;
+    }
+
+    header .who {
+      font-size: 15px;
+      color: #444;
+    }
+
+    h2 {
+      font-size: 21px;
+      font-weight: normal;
+      margin: 42px 0 10px;
+      border-bottom: 1px solid #c9c5bb;
+      padding-bottom: 3px;
+    }
+
+    h3 {
+      font-size: 17px;
+      margin: 24px 0 6px;
+      font-style: italic;
+      font-weight: normal;
+    }
+
+    code,
+    .mono,
+    td,
+    th,
+    input,
+    select,
+    button,
+    textarea {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 14px;
+    }
+
+    code {
+      background: #efece4;
+      padding: 0 3px;
+      word-break: break-all;
+    }
+
+    a {
+      color: #1a4f9c;
+    }
+
+    table {
+      border-collapse: collapse;
+      margin: 8px 0 14px;
+    }
+
+    td,
+    th {
+      border: 1px solid #b9b4a8;
+      padding: 4px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #efece4;
+      font-weight: normal;
+    }
+
+    .controls {
+      margin: 10px 0;
+      padding: 10px 12px;
+      border: 1px dashed #a8a397;
+      background: #f4f2ec;
+    }
+
+    .controls label {
+      display: block;
+      margin: 4px 0;
+    }
+
+    .controls .inline label {
+      display: inline;
+      margin-right: 14px;
+    }
+
+    textarea,
+    input[type=text] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 4px;
+      border: 1px solid #999;
+      background: #fff;
+    }
+
+    input[type=number] {
+      width: 90px;
+    }
+
+    button {
+      padding: 3px 10px;
+      cursor: pointer;
+      background: #fff;
+      border: 1px solid #555;
+      margin-top: 4px;
+    }
+
+    button:hover {
+      background: #eee;
+    }
+
+    .warn {
+      color: #8b1e1e;
+      font-size: 14px;
+    }
+
+    .result {
+      font-family: "Courier New", monospace;
+      font-size: 14.5px;
+      border: 1px solid #ddd8cc;
+      padding: 6px 12px;
+      background: #fff;
+      margin: 10px 0;
+      word-break: break-all;
+    }
+
+    .steps {
+      border: 1px solid #ddd8cc;
+      background: #fff;
+    }
+
+    .steps .s {
+      padding: 6px 10px;
+      border-bottom: 1px dotted #ccc;
+    }
+
+    .steps .s:last-child {
+      border-bottom: 0;
+    }
+
+    .steps .lbl {
+      font-size: 14px;
+      color: #8b1e1e;
+    }
+
+    .steps .val {
+      font-family: "Courier New", monospace;
+      font-size: 13.5px;
+      word-break: break-all;
+    }
+
+    .flow {
+      font-family: "Courier New", monospace;
+      font-size: 14px;
+      line-height: 1.5;
+      background: #fff;
+      border: 1px solid #ddd8cc;
+      padding: 10px 14px;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    figure {
+      margin: 16px 0;
+    }
+
+    figcaption {
+      font-size: 14px;
+      color: #555;
+      margin-top: 4px;
+    }
+
+    canvas {
+      max-width: 100%;
+      display: block;
+      background: #fff;
+      border: 1px solid #ddd8cc;
+    }
+
+    .note {
+      font-size: 15px;
+      color: #444;
+    }
+
+    .tablewrap {
+      overflow-x: auto;
+    }
+
+    dl dt {
+      font-weight: bold;
+      margin-top: 14px;
+    }
+
+    dl dd {
+      margin: 2px 0 0 0;
+    }
+
+    footer {
+      margin-top: 60px;
+      border-top: 1px solid #c9c5bb;
+      padding-top: 8px;
+      font-size: 14px;
+      color: #555;
+    }
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 12px;
+    }
+
+    @media (max-width: 640px) {
+      .grid2 { grid-template-columns: 1fr; }
+    }
+
+    .grid2 figure { margin: 4px 0; }
+    select { padding: 2px; }
+  </style>
+
+<body>
+  <main>
+    <header>
+      <div class="course">Statistics, MSc Cybersecurity, Sapienza, a.y. 2026/27, homework 9</div>
+      <h1>Correlation and the two regression lines; independence implies uncorrelation</h1>
+      <div class="who">December 2026</div>
+    </header>
+
+    <p>For two numerical variables observed on the same units I define covariance and Pearson's correlation r,
+      prove that |r| &le; 1, derive the least squares line of y on x and the one of x on y, and show that r is the
+      geometric mean of their slopes. Then I prove that independent variables are uncorrelated and show that the
+      converse is false. Simulations show how r behaves on samples, and Anscombe's quartet shows what r cannot
+      see.</p>
+
+    <h2>1. Covariance and correlation</h2>
+    <p>Data (x<sub>1</sub>, y<sub>1</sub>), &hellip;, (x<sub>n</sub>, y<sub>n</sub>), with means x&#772;, y&#772;.
+      I use the sums of centred products</p>
+    <div class="flow">S_xx = sum (x_i - xbar)^2       S_yy = sum (y_i - ybar)^2       S_xy = sum (x_i - xbar)(y_i - ybar) = sum x_i y_i - n xbar ybar
+
+covariance  s_xy = S_xy / (n - 1)          correlation  r = S_xy / sqrt(S_xx S_yy) = s_xy / (s_x s_y)</div>
+    <p>For random variables, Cov(X, Y) = E[(X &minus; &mu;<sub>X</sub>)(Y &minus; &mu;<sub>Y</sub>)] = E[XY] &minus;
+      &mu;<sub>X</sub>&mu;<sub>Y</sub> and &rho; = Cov(X, Y)/(&sigma;<sub>X</sub>&sigma;<sub>Y</sub>). The sign of
+      a product (x<sub>i</sub> &minus; x&#772;)(y<sub>i</sub> &minus; y&#772;) is positive when the point is above
+      both means or below both, so S<sub>xy</sub> &gt; 0 when large x go with large y. The covariance depends on the
+      units, the correlation does not: if u = a + bx and v = c + dy, then S<sub>uv</sub> = bd S<sub>xy</sub>,
+      S<sub>uu</sub> = b&sup2;S<sub>xx</sub>, S<sub>vv</sub> = d&sup2;S<sub>yy</sub>, and</p>
+    <div class="flow">r(u, v) = bd S_xy / (|b| |d| sqrt(S_xx S_yy)) = sign(bd) r(x, y)</div>
+    <p>So r is the same in seconds or milliseconds, in bytes or megabytes.</p>
+
+    <h3>1.1 |r| &le; 1 (Cauchy&ndash;Schwarz)</h3>
+    <p>Let u<sub>i</sub> = x<sub>i</sub> &minus; x&#772; and v<sub>i</sub> = y<sub>i</sub> &minus; y&#772;. For every
+      real t the sum of squares &Sigma;(v<sub>i</sub> &minus; t u<sub>i</sub>)&sup2; is &ge; 0, so the quadratic</p>
+    <div class="flow">q(t) = S_yy - 2 t S_xy + t^2 S_xx >= 0      for every t</div>
+    <p>has at most one real root, and its discriminant is &le; 0: 4S<sub>xy</sub>&sup2; &minus;
+      4S<sub>xx</sub>S<sub>yy</sub> &le; 0, that is S<sub>xy</sub>&sup2; &le; S<sub>xx</sub>S<sub>yy</sub>, which is
+      r&sup2; &le; 1. Equality holds when q has a root t, i.e. v<sub>i</sub> = t u<sub>i</sub> for all i: all the
+      points lie on a straight line. Geometrically r is the cosine of the angle between the centred vectors u and
+      v. The same proof with expectations in place of sums gives |&rho;| &le; 1.</p>
+
+    <h2>2. The least squares line of y on x</h2>
+    <p>The line y = a + bx that predicts y from x minimises the sum of the squared vertical distances</p>
+    <div class="flow">Q(a, b) = sum (y_i - a - b x_i)^2</div>
+    <p>Q is a convex quadratic function of (a, b). Setting the partial derivatives to 0 gives the <b>normal
+      equations</b>:</p>
+    <div class="flow">dQ/da = -2 sum (y_i - a - b x_i)       = 0    =>   n a + b sum x_i = sum y_i
+dQ/db = -2 sum x_i (y_i - a - b x_i) = 0    =>   a sum x_i + b sum x_i^2 = sum x_i y_i</div>
+    <p>The first equation divided by n gives <b>a = y&#772; &minus; b x&#772;</b>: the line passes through the point
+      of the means. Substituting in the second, b(&Sigma;x<sub>i</sub>&sup2; &minus; n x&#772;&sup2;) =
+      &Sigma;x<sub>i</sub>y<sub>i</sub> &minus; n x&#772;y&#772;, that is</p>
+    <div class="flow">b = S_xy / S_xx = r s_y / s_x          a = ybar - b xbar</div>
+    <p>It is a minimum: the Hessian is 2[[n, &Sigma;x], [&Sigma;x, &Sigma;x&sup2;]], with determinant
+      4(n&Sigma;x&sup2; &minus; (&Sigma;x)&sup2;) = 4n S<sub>xx</sub> &gt; 0 (if the x are not all equal) and
+      positive diagonal, so it is positive definite. The two normal equations also say that the residuals
+      e<sub>i</sub> = y<sub>i</sub> &minus; a &minus; bx<sub>i</sub> have sum 0 and are uncorrelated with x. The
+      minimum value is</p>
+    <div class="flow">Q_min = sum (v_i - b u_i)^2 = S_yy - 2 b S_xy + b^2 S_xx = S_yy - S_xy^2 / S_xx = S_yy (1 - r^2)</div>
+    <p>So 1 &minus; r&sup2; is the fraction of the variability of y that the line does not explain, and r&sup2; =
+      1 &minus; Q<sub>min</sub>/S<sub>yy</sub> is the coefficient of determination R&sup2;. Since Q<sub>min</sub> &ge; 0,
+      this is a second proof that r&sup2; &le; 1.</p>
+
+    <h2>3. The line of x on y and r as geometric mean</h2>
+    <p>To predict x from y one minimises the horizontal distances &Sigma;(x<sub>i</sub> &minus; a' &minus;
+      b'y<sub>i</sub>)&sup2;. Exchanging the roles of x and y in section 2:</p>
+    <div class="flow">x = a' + b' y,        b' = S_xy / S_yy = r s_x / s_y,        a' = xbar - b' ybar</div>
+    <p>It is a different line, because it minimises a different quantity; it also passes through (x&#772;, y&#772;).
+      Multiplying the two slopes:</p>
+    <div class="flow">b b' = (S_xy / S_xx)(S_xy / S_yy) = S_xy^2 / (S_xx S_yy) = r^2        =>      r = sign(S_xy) sqrt(b b')</div>
+    <p>r is the geometric mean of the two slopes (with the common sign of b, b' and S<sub>xy</sub>). In the xy plane
+      the second line is y = (x &minus; a')/b', with slope 1/b' = b/r&sup2;, which is steeper than b unless
+      |r| = 1. So:</p>
+    <ul>
+      <li>|r| = 1: 1/b' = b, the two lines coincide (all the points are on one line);</li>
+      <li>r = 0: b = b' = 0, the lines are y = y&#772; (horizontal) and x = x&#772; (vertical), perpendicular;</li>
+      <li>in between, the closer |r| is to 1, the smaller the angle between them.</li>
+    </ul>
+    <p>In standard units z<sub>x</sub> = (x &minus; x&#772;)/s<sub>x</sub>, z<sub>y</sub> =
+      (y &minus; y&#772;)/s<sub>y</sub> the two lines are z<sub>y</sub> = r z<sub>x</sub> and z<sub>x</sub> =
+      r z<sub>y</sub>. Since |r| &lt; 1, the prediction is always closer to the mean (in standard units) than the
+      value it starts from, in both directions: this is <b>regression to the mean</b>, the phenomenon that gave
+      regression its name (Galton: the sons of very tall fathers are tall, but on average less extreme).</p>
+
+    <h2>4. Computation</h2>
+    <p>One pair <code>x, y</code> per line.</p>
+    <div class="controls">
+      <span class="inline">
+        <label>dataset <select id="dsSel">
+            <option value="cars" selected>cars: speed (mph), stopping distance (ft), 50 cars, 1920s</option>
+            <option value="a1">Anscombe I</option>
+            <option value="a2">Anscombe II</option>
+            <option value="a3">Anscombe III</option>
+            <option value="a4">Anscombe IV</option>
+            <option value="norm">simulated bivariate normal</option>
+            <option value="sq">simulated Y = X&sup2; + noise, X symmetric</option>
+            <option value="circ">simulated points on a circle</option>
+          </select></label>
+      </span><br>
+      <span class="inline" id="simCtl">
+        <label>n <input id="simN" type="number" value="200" min="5" max="20000"></label>
+        <label>&rho; <input id="simR" type="number" value="0.6" min="-1" max="1" step="0.1"></label>
+        <label>seed <input id="seed" type="number" value="9"></label>
+      </span>
+      <textarea id="data" rows="6"></textarea>
+      <button id="runBtn">compute</button> <span class="note" id="dataInfo"></span>
+    </div>
+    <div class="tablewrap">
+      <table id="tStats"></table>
+    </div>
+    <figure><canvas id="pScat" width="740" height="320"></canvas>
+      <figcaption>Fig. 1. Scatter plot, the line of y on x (black), the line of x on y (red), and the point of the
+        means (cross).</figcaption>
+    </figure>
+    <p id="dataText"></p>
+
+    <h2>5. Independence implies uncorrelation</h2>
+    <p><b>Theorem.</b> If X and Y are independent with finite means, then E[XY] = E[X]E[Y], hence Cov(X, Y) = 0 and
+      &rho; = 0.</p>
+    <p><b>Discrete case.</b> Independence means p(x, y) = p<sub>X</sub>(x)p<sub>Y</sub>(y), so the double sum
+      factorises:</p>
+    <div class="flow">E[XY] = sum_x sum_y x y p_X(x) p_Y(y) = (sum_x x p_X(x)) (sum_y y p_Y(y)) = E[X] E[Y]</div>
+    <p><b>Continuous case.</b> The joint density is f(x, y) = f<sub>X</sub>(x)f<sub>Y</sub>(y). The double integral
+      of |xy| f is E|X| E|Y| &lt; &infin;, so by Fubini's theorem it can be computed as an iterated integral:</p>
+    <div class="flow">E[XY] = integral integral x y f_X(x) f_Y(y) dx dy = (integral x f_X(x) dx)(integral y f_Y(y) dy) = E[X] E[Y]</div>
+    <p>The same argument gives E[g(X)h(Y)] = E[g(X)]E[h(Y)] for every pair of functions, so independent variables are
+      uncorrelated also after any transformation. This is the key difference with the converse.</p>
+
+    <h3>5.1 The converse is false</h3>
+    <p>Let X be uniform on {&minus;2, &minus;1, 0, 1, 2} and Y = X&sup2;. Then E[X] = 0 and, by symmetry, E[X&sup3;] =
+      0, so</p>
+    <div class="flow">Cov(X, Y) = E[X^3] - E[X] E[X^2] = 0 - 0 * 2 = 0</div>
+    <p>but Y is a function of X, the strongest possible dependence: P(Y = 0 | X = 0) = 1 while P(Y = 0) = 1/5. The
+      joint table makes it visible: the cells are not the products of the margins.</p>
+    <div class="tablewrap">
+      <table id="tCounter"></table>
+    </div>
+    <p>Correlation only measures the <b>linear</b> part of a relation. Here the relation is perfect but symmetric
+      (a parabola), and its linear part is zero. Taking g(x) = x&sup2;, Cov(g(X), Y) = Var(X&sup2;) = 34/5 &minus; 4 = 2.8 &ne; 0, which
+      is impossible for independent variables. The datasets "Y = X&sup2; + noise" and "points on a circle" above show the
+      same in samples: r is near 0 and the points are anything but independent.</p>
+    <p><b>The exception: the normal distribution.</b> If (X, Y) is bivariate normal, its density is</p>
+    <div class="flow">f(x, y) = exp( -(zx^2 - 2 rho zx zy + zy^2) / (2 (1 - rho^2)) ) / (2 pi sx sy sqrt(1 - rho^2))</div>
+    <p>and with &rho; = 0 it becomes the product of the two normal densities: for jointly normal variables,
+      uncorrelated is the same as independent. This is special to the normal family; the counterexample shows that it
+      fails in general.</p>
+
+    <h2>6. The sample correlation is a random variable</h2>
+    <p>Even when X and Y are independent the sample r is not exactly 0. Under independence (and finite fourth
+      moments) E r &asymp; 0 and Var r &asymp; 1/(n &minus; 1), so values of r of size 2/&radic;n are normal noise.
+      Simulation: 4000 samples of independent standard normal pairs for each n.</p>
+    <div class="controls"><button id="sdBtn">simulate</button></div>
+    <div class="grid2">
+      <figure><canvas id="h1" width="365" height="170"></canvas>
+        <figcaption>n = 10</figcaption>
+      </figure>
+      <figure><canvas id="h2" width="365" height="170"></canvas>
+        <figcaption>n = 50</figcaption>
+      </figure>
+    </div>
+    <p class="note">Fig. 2. Histograms of r over 4000 samples of independent pairs, and the N(0, 1/(n &minus; 1))
+      density (red).</p>
+    <div class="tablewrap">
+      <table id="tSd"></table>
+    </div>
+    <p>So a sample r = 0.3 means nothing with n = 10 and is strong evidence of correlation with n = 500. Under
+      normality the exact test of &rho; = 0 uses t = r&radic;(n &minus; 2)/&radic;(1 &minus; r&sup2;), which has
+      Student's t distribution with n &minus; 2 degrees of freedom.</p>
+
+    <h2>7. What r does not see</h2>
+    <p><b>Anscombe's quartet</b> (1973): four data sets with the same means, variances, correlation r = 0.816 and
+      regression line y = 3 + 0.5x (to two or three decimals), and completely different shapes:</p>
+    <div class="grid2">
+      <figure><canvas id="q1" width="365" height="190"></canvas>
+        <figcaption>I: a linear relation with noise, the case for which r is meant.</figcaption>
+      </figure>
+      <figure><canvas id="q2" width="365" height="190"></canvas>
+        <figcaption>II: an exact curve; the line is the wrong model.</figcaption>
+      </figure>
+      <figure><canvas id="q3" width="365" height="190"></canvas>
+        <figcaption>III: an exact line with one outlier, which pulls the slope.</figcaption>
+      </figure>
+      <figure><canvas id="q4" width="365" height="190"></canvas>
+        <figcaption>IV: no relation at all, one extreme point creates r.</figcaption>
+      </figure>
+    </div>
+    <div class="tablewrap">
+      <table id="tAns"></table>
+    </div>
+    <p>The last column removes the single most influential point (the one whose removal changes r most): in III r
+      jumps to almost 1, in IV it is not even defined any more (the remaining x are all equal). The lesson is to
+      always look at the scatter plot before trusting r or a regression line. And, as in HW7, a strong correlation
+      is not causation: in the cars data the speed really causes the stopping distance (by physics; the braking part even
+      grows like the square of the speed, a curvature tested in HW10), but in observational data a common cause or
+      a selection effect can produce the same r.</p>
+
+    <h2>8. Conclusion</h2>
+    <p>r = S<sub>xy</sub>/&radic;(S<sub>xx</sub>S<sub>yy</sub>) is a unit-free measure of linear association, between
+      &minus;1 and 1 by Cauchy&ndash;Schwarz, equal to &plusmn;1 only for points on a line. The two least squares lines
+      y on x and x on y differ, both pass through the means, and the product of their slopes is r&sup2;. Independent
+      variables are uncorrelated, but uncorrelated variables can be strongly dependent, unless they are jointly
+      normal.</p>
+
+    <footer>The code is plain JavaScript inside this page. Data: <code>cars</code> (Ezekiel, 1930, as in R) and
+      Anscombe's quartet (Anscombe, 1973). Random numbers: mulberry32 generator with the given seed, normal values by
+      Box&ndash;Muller.</footer>
+  </main>
+
+  <script>
+    function byId(id) { return document.getElementById(id); }
+    function num(id) { return parseFloat(byId(id).value); }
+    function e3(v) { return v === 0 ? "0" : v.toExponential(2); }
+    function f4(v) { return Math.abs(v) >= 1e4 || (v !== 0 && Math.abs(v) < 1e-3) ? v.toExponential(3) : v.toFixed(4); }
+
+    // ---------- random numbers: mulberry32 with a seed, normal by Box-Muller ----------
+    function makeRng(seed) {
+      var a = seed >>> 0, spare = null;
+      function u() {
+        a = (a + 0x6D2B79F5) >>> 0;
+        var t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      }
+      function gauss() {
+        if (spare !== null) { var s = spare; spare = null; return s; }
+        var u1 = 1 - u(), u2 = u(), r = Math.sqrt(-2 * Math.log(u1));
+        spare = r * Math.sin(2 * Math.PI * u2);
+        return r * Math.cos(2 * Math.PI * u2);
+      }
+      return { u: u, gauss: gauss };
+    }
+
+    // ---------- normal CDF from HW6: power series for |x| < 3, continued fraction for the tails ----------
+    var SQ2PI = Math.sqrt(2 * Math.PI);
+    function phi(t) { return Math.exp(-t * t / 2) / SQ2PI; }
+    function cdfSeries(x) {
+      var z = x / Math.SQRT2, term = z, s = z;
+      for (var n = 1; n < 200; n++) {
+        term *= -z * z / n;
+        var add = term / (2 * n + 1);
+        s += add;
+        if (Math.abs(add) <= 1e-17 * Math.abs(s)) break;
+      }
+      return 0.5 + s / Math.sqrt(Math.PI);
+    }
+    function upperTail(x) { var d = x; for (var k = 80; k >= 1; k--) d = x + k / d; return phi(x) / d; }
+    function Phi(x) { if (Math.abs(x) < 3) return cdfSeries(x); return x > 0 ? 1 - upperTail(x) : upperTail(-x); }
+    function normTail(x) { return x >= 3 ? upperTail(x) : 1 - Phi(x); } // P(Z >= x)
+
+    // ---------- a small chart: lines, bands, bars and dots, linear or log axes ----------
+    function niceStep(r, n) {
+      var s = Math.pow(10, Math.floor(Math.log10(r / n))), f = r / n / s;
+      return s * (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10);
+    }
+    function lab(v) { var s = String(Number(v.toPrecision(4))); return s === "-0" ? "0" : s; }
+    function plot(id, o) {
+      var c = byId(id), g = c.getContext("2d"), W = c.width, H = c.height, L = 48, R = 12, B = 28, T = 10;
+      g.clearRect(0, 0, W, H); g.font = "11px Courier New"; g.lineWidth = 1; g.setLineDash([]);
+      var tx = o.logx ? Math.log10 : function (v) { return v; };
+      var ty = o.logy ? Math.log10 : function (v) { return v; };
+      var x0 = tx(o.xmin), x1 = tx(o.xmax), y0 = ty(o.ymin), y1 = ty(o.ymax);
+      function X(v) { return L + (tx(v) - x0) / (x1 - x0) * (W - L - R); }
+      function Y(v) { return H - B - (ty(v) - y0) / (y1 - y0) * (H - B - T); }
+      function ok(v) { return isFinite(v) && (!o.logy || v > 0); }
+      function hline(y) { g.strokeStyle = "#eee"; g.beginPath(); g.moveTo(L + 1, y); g.lineTo(W - R, y); g.stroke(); }
+      g.fillStyle = "#555";
+      if (o.logy) {
+        for (var e = Math.ceil(y0); e <= y1 + 1e-9; e++) { hline(Y(Math.pow(10, e))); g.fillText("1e" + e, 4, Y(Math.pow(10, e)) + 4); }
+      } else {
+        var st = niceStep(o.ymax - o.ymin, 5);
+        for (var iy = Math.ceil(o.ymin / st - 1e-9); iy * st <= o.ymax + st * 1e-6; iy++) { var v = iy * st; hline(Y(v)); g.fillText(lab(v), 4, Y(v) + 4); }
+      }
+      if (o.logx) {
+        for (var e2 = Math.ceil(x0); e2 <= x1 + 1e-9; e2++) { var s = lab(Math.pow(10, e2)); g.fillText(s, X(Math.pow(10, e2)) - 3 * s.length, H - B + 14); }
+      } else {
+        var sx = niceStep(o.xmax - o.xmin, 8);
+        for (var ix = Math.ceil(o.xmin / sx - 1e-9); ix * sx <= o.xmax + sx * 1e-6; ix++) { var w = ix * sx, s2 = lab(w); g.fillText(s2, X(w) - 3 * s2.length, H - B + 14); }
+      }
+      if (o.xlabel) g.fillText(o.xlabel, W - R - 7 * o.xlabel.length, H - 3);
+      g.strokeStyle = "#999"; g.beginPath(); g.moveTo(L, T); g.lineTo(L, H - B); g.lineTo(W - R, H - B); g.stroke();
+      g.save(); g.beginPath(); g.rect(L, T, W - L - R, H - B - T); g.clip();
+      (o.bars || []).forEach(function (b) {
+        g.fillStyle = b.color || "#cfc9bb";
+        for (var i = 0; i < b.y.length; i++) if (ok(b.y[i])) g.fillRect(X(b.x0[i]), Y(b.y[i]), X(b.x1[i]) - X(b.x0[i]) - 1, H - B - Y(b.y[i]));
+      });
+      (o.bands || []).forEach(function (b) {
+        g.strokeStyle = b.color; g.setLineDash([2, 3]);
+        [b.lo, b.hi].forEach(function (ys) { drawLine(b.x, ys); });
+        g.setLineDash([]);
+      });
+      function drawLine(xs, ys) {
+        g.beginPath(); var on = false;
+        for (var i = 0; i < xs.length; i++) {
+          if (!ok(ys[i])) { on = false; continue; }
+          if (!on) { g.moveTo(X(xs[i]), Y(ys[i])); on = true; } else g.lineTo(X(xs[i]), Y(ys[i]));
+        }
+        g.stroke();
+      }
+      (o.lines || []).forEach(function (l) {
+        g.strokeStyle = l.color; g.lineWidth = l.w || 1.4; g.setLineDash(l.dash || []);
+        drawLine(l.x, l.y); g.lineWidth = 1; g.setLineDash([]);
+      });
+      (o.dots || []).forEach(function (d) {
+        g.fillStyle = d.color; var r = d.r || 2;
+        for (var i = 0; i < d.x.length; i++) if (ok(d.y[i])) g.fillRect(X(d.x[i]) - r, Y(d.y[i]) - r, 2 * r, 2 * r);
+      });
+      g.restore();
+    }
+    function linspace(a, b, k) { var r = []; for (var i = 0; i < k; i++) r.push(a + (b - a) * i / (k - 1)); return r; }
+
+    var CARS_X = [4, 4, 7, 7, 8, 9, 10, 10, 10, 11, 11, 12, 12, 12, 12, 13, 13, 13, 13, 14, 14, 14, 14, 15, 15, 15, 16, 16, 17, 17, 17, 18, 18, 18, 18, 19, 19, 19, 20, 20, 20, 20, 20, 22, 23, 24, 24, 24, 24, 25];
+    var CARS_Y = [2, 10, 4, 22, 16, 10, 18, 26, 34, 17, 28, 14, 20, 24, 28, 26, 34, 34, 46, 26, 36, 60, 80, 20, 26, 54, 32, 40, 32, 40, 50, 42, 56, 76, 84, 36, 46, 68, 32, 48, 52, 56, 64, 66, 54, 70, 92, 93, 120, 85];
+    var AX = [10, 8, 13, 9, 11, 14, 6, 4, 12, 7, 5];
+    var ANS = [
+      [AX, [8.04, 6.95, 7.58, 8.81, 8.33, 9.96, 7.24, 4.26, 10.84, 4.82, 5.68]],
+      [AX, [9.14, 8.14, 8.74, 8.77, 9.26, 8.10, 6.13, 3.10, 9.13, 7.26, 4.74]],
+      [AX, [7.46, 6.77, 12.74, 7.11, 7.81, 8.84, 6.08, 5.39, 8.15, 6.42, 5.73]],
+      [[8, 8, 8, 8, 8, 8, 8, 19, 8, 8, 8], [6.58, 5.76, 7.71, 8.84, 8.47, 7.04, 5.25, 12.50, 5.56, 7.91, 6.89]]
+    ];
+
+    function stats(x, y) {
+      var n = x.length, sx = 0, sy = 0, i;
+      for (i = 0; i < n; i++) { sx += x[i]; sy += y[i]; }
+      var mx = sx / n, my = sy / n, Sxx = 0, Syy = 0, Sxy = 0, sxy = 0, sxx = 0;
+      for (i = 0; i < n; i++) { var u = x[i] - mx, v = y[i] - my; Sxx += u * u; Syy += v * v; Sxy += u * v; sxy += x[i] * y[i]; sxx += x[i] * x[i]; }
+      var b = Sxy / Sxx, b2 = Sxy / Syy;
+      return { n: n, mx: mx, my: my, Sxx: Sxx, Syy: Syy, Sxy: Sxy, sumx: sx, sumy: sy, sumxy: sxy, sumxx: sxx, r: Sxy / Math.sqrt(Sxx * Syy), b: b, a: my - b * mx, b2: b2, a2: mx - b2 * my, Qmin: Syy - Sxy * Sxy / Sxx };
+    }
+    function g4(v) { return isFinite(v) ? Number(v.toPrecision(6)).toString() : "undefined"; }
+
+    function fillData() {
+      var ds = byId("dsSel").value, x = [], y = [], sim = ["norm", "sq", "circ"].indexOf(ds) >= 0;
+      byId("simCtl").style.display = sim ? "" : "none";
+      if (ds === "cars") { x = CARS_X; y = CARS_Y; }
+      else if (ds[0] === "a") { var A = ANS[+ds[1] - 1]; x = A[0]; y = A[1]; }
+      else {
+        var rng = makeRng(Math.round(num("seed"))), n = Math.round(num("simN")), rho = Math.max(-1, Math.min(1, num("simR")));
+        for (var i = 0; i < n; i++) {
+          var z1 = rng.gauss(), z2 = rng.gauss();
+          if (ds === "norm") { x.push(z1); y.push(rho * z1 + Math.sqrt(1 - rho * rho) * z2); }
+          else if (ds === "sq") { var u = 4 * rng.u() - 2; x.push(u); y.push(u * u + 0.3 * z2); }
+          else { var t = 2 * Math.PI * rng.u(); x.push(Math.cos(t) + 0.05 * z1); y.push(Math.sin(t) + 0.05 * z2); }
+        }
+        x = x.map(function (v) { return Number(v.toFixed(4)); }); y = y.map(function (v) { return Number(v.toFixed(4)); });
+      }
+      byId("data").value = x.map(function (v, i) { return v + ", " + y[i]; }).join("\n");
+      runData();
+    }
+
+    function runData() {
+      var x = [], y = [], bad = 0;
+      byId("data").value.split(/\r?\n/).forEach(function (l) {
+        l = l.trim(); if (!l) return;
+        var p = l.split(/\s*[,;\t ]\s*/).map(Number);
+        if (p.length < 2 || !isFinite(p[0]) || !isFinite(p[1])) { bad++; return; }
+        x.push(p[0]); y.push(p[1]);
+      });
+      byId("dataInfo").textContent = x.length + " pairs read" + (bad ? ", " + bad + " lines ignored" : "");
+      if (x.length < 3) return;
+      var S = stats(x, y);
+      var rows = [
+        ["n", S.n], ["sum x, sum y", g4(S.sumx) + ", " + g4(S.sumy)], ["sum x^2, sum xy", g4(S.sumxx) + ", " + g4(S.sumxy)], ["means x&#772;, y&#772;", g4(S.mx) + ", " + g4(S.my)],
+        ["S<sub>xx</sub>, S<sub>yy</sub>, S<sub>xy</sub>", g4(S.Sxx) + ", " + g4(S.Syy) + ", " + g4(S.Sxy)], ["covariance s<sub>xy</sub>", g4(S.Sxy / (S.n - 1))],
+        ["correlation r", g4(S.r)],
+        ["line of y on x", "y = " + g4(S.a) + " + " + g4(S.b) + " x"],
+        ["line of x on y", "x = " + g4(S.a2) + " + " + g4(S.b2) + " y   (in the plane: y = " + g4(-S.a2 / S.b2) + " + " + g4(1 / S.b2) + " x)"],
+        ["b &middot; b' = r&sup2;", g4(S.b * S.b2) + " = " + g4(S.r * S.r)], ["sign(S<sub>xy</sub>) &radic;(b b')", g4((S.Sxy >= 0 ? 1 : -1) * Math.sqrt(S.b * S.b2))],
+        ["R&sup2; = 1 &minus; Q<sub>min</sub>/S<sub>yy</sub>", g4(1 - S.Qmin / S.Syy)]
+      ];
+      byId("tStats").innerHTML = rows.map(function (r) { return "<tr><th>" + r[0] + "</th><td>" + r[1] + "</td></tr>"; }).join("");
+      scatter("pScat", x, y, S, true);
+      byId("dataText").innerHTML = "The two lines cross at (" + g4(S.mx) + ", " + g4(S.my) + "). The slope of y on x is " + g4(S.b) + ", the slope of the line of x on y drawn in the same plane is " +
+        g4(1 / S.b2) + " = b / r&sup2;: the closer r&sup2; = " + g4(S.r * S.r) + " is to 1, the closer the two lines.";
+    }
+
+    function scatter(id, x, y, S, both) {
+      var xmin = Math.min.apply(null, x), xmax = Math.max.apply(null, x), ymin = Math.min.apply(null, y), ymax = Math.max.apply(null, y);
+      var px = 0.06 * (xmax - xmin || 1), py = 0.08 * (ymax - ymin || 1);
+      xmin -= px; xmax += px; ymin -= py; ymax += py;
+      var lines = [{ x: [xmin, xmax], y: [S.a + S.b * xmin, S.a + S.b * xmax], color: "#1d1d1b", w: 1.6 }];
+      if (both && S.b2 !== 0 && isFinite(S.b2)) lines.push({ x: [xmin, xmax], y: [(xmin - S.a2) / S.b2, (xmax - S.a2) / S.b2], color: "#b22222", w: 1.6 });
+      if (both && S.b2 === 0) lines.push({ x: [S.mx, S.mx], y: [ymin, ymax], color: "#b22222", w: 1.6 });
+      var cx = (xmax - xmin) * 0.012, cy = (ymax - ymin) * 0.02;
+      lines.push({ x: [S.mx - cx, S.mx + cx], y: [S.my, S.my], color: "#2e7d32", w: 2 }, { x: [S.mx, S.mx], y: [S.my - cy, S.my + cy], color: "#2e7d32", w: 2 });
+      plot(id, { xmin: xmin, xmax: xmax, ymin: ymin, ymax: ymax, lines: lines, dots: [{ x: x, y: y, color: "rgba(26,79,156,0.75)", r: x.length > 1000 ? 1 : 2.2 }] });
+    }
+
+    function counter() {
+      var xs = [-2, -1, 0, 1, 2], ys = [0, 1, 4], h = "<tr><th>X \\ Y</th>" + ys.map(function (v) { return "<th>Y = " + v + "</th>"; }).join("") + "<th>P(X = x)</th></tr>";
+      xs.forEach(function (x) {
+        h += "<tr><th>X = " + x + "</th>" + ys.map(function (v) { return "<td>" + (x * x === v ? "1/5" : "0") + " <span class='note'>(product " + (v === 0 ? "1/25" : "2/25") + ")</span></td>"; }).join("") + "<td>1/5</td></tr>";
+      });
+      h += "<tr><th>P(Y = y)</th><td>1/5</td><td>2/5</td><td>2/5</td><td>1</td></tr>";
+      byId("tCounter").innerHTML = h;
+    }
+
+    function runSd() {
+      var rng = makeRng(91), R = 4000, h = "<tr><th>n</th><th>mean of r</th><th>sd of r</th><th>1/&radic;(n &minus; 1)</th><th>P(|r| &gt; 2/&radic;n)</th></tr>";
+      [10, 50, 200, 1000].forEach(function (n, idx) {
+        var rs = [];
+        for (var k = 0; k < R; k++) { var x = [], y = []; for (var i = 0; i < n; i++) { x.push(rng.gauss()); y.push(rng.gauss()); } rs.push(stats(x, y).r); }
+        var m = 0, v = 0, out = 0; rs.forEach(function (r) { m += r; if (Math.abs(r) > 2 / Math.sqrt(n)) out++; }); m /= R; rs.forEach(function (r) { v += (r - m) * (r - m); }); v /= R - 1;
+        h += "<tr><td>" + n + "</td><td>" + m.toFixed(4) + "</td><td>" + Math.sqrt(v).toFixed(4) + "</td><td>" + (1 / Math.sqrt(n - 1)).toFixed(4) + "</td><td>" + (out / R).toFixed(3) + "</td></tr>";
+        if (idx < 2) {
+          var lo = -1, hi = 1, nb = 40, w = (hi - lo) / nb, cnt = new Float64Array(nb), x0 = [], x1 = [], y = [], s2 = 1 / (n - 1);
+          rs.forEach(function (r) { var b = Math.floor((r - lo) / w); if (b >= 0 && b < nb) cnt[b]++; });
+          for (var b = 0; b < nb; b++) { x0.push(lo + b * w); x1.push(lo + (b + 1) * w); y.push(cnt[b] / (R * w)); }
+          var xs = linspace(lo, hi, 200), dens = xs.map(function (t) { return Math.exp(-t * t / (2 * s2)) / Math.sqrt(2 * Math.PI * s2); });
+          plot("h" + (idx + 1), { xmin: lo, xmax: hi, ymin: 0, ymax: Math.max(Math.max.apply(null, y), Math.max.apply(null, dens)) * 1.08, bars: [{ x0: x0, x1: x1, y: y }], lines: [{ x: xs, y: dens, color: "#b22222", w: 1.6 }], xlabel: "r" });
+        }
+      });
+      byId("tSd").innerHTML = h;
+    }
+
+    function anscombe() {
+      var h = "<tr><th>set</th><th>x&#772;</th><th>y&#772;</th><th>s<sub>x</sub>&sup2;</th><th>s<sub>y</sub>&sup2;</th><th>r</th><th>line of y on x</th><th>r without the most influential point</th></tr>";
+      ANS.forEach(function (A, k) {
+        var S = stats(A[0], A[1]);
+        var best = null;
+        for (var i = 0; i < A[0].length; i++) {
+          var x = A[0].filter(function (v, j) { return j !== i; }), y = A[1].filter(function (v, j) { return j !== i; }), r = stats(x, y).r;
+          var d = isFinite(r) ? Math.abs(r - S.r) : Infinity;
+          if (!best || d > best.d) best = { d: d, r: r, i: i };
+        }
+        h += "<tr><td>" + ["I", "II", "III", "IV"][k] + "</td><td>" + S.mx.toFixed(2) + "</td><td>" + S.my.toFixed(2) + "</td><td>" + (S.Sxx / (S.n - 1)).toFixed(2) + "</td><td>" + (S.Syy / (S.n - 1)).toFixed(2) +
+          "</td><td>" + S.r.toFixed(3) + "</td><td>y = " + S.a.toFixed(2) + " + " + S.b.toFixed(3) + " x</td><td>" + (isFinite(best.r) ? best.r.toFixed(3) : "undefined (all x equal)") +
+          " (point " + A[0][best.i] + ", " + A[1][best.i] + ")</td></tr>";
+        scatter("q" + (k + 1), A[0], A[1], S, false);
+      });
+      byId("tAns").innerHTML = h;
+    }
+
+    byId("dsSel").onchange = fillData;
+    ["simN", "simR", "seed"].forEach(function (id) { byId(id).onchange = fillData; });
+    byId("runBtn").onclick = runData;
+    byId("sdBtn").onclick = runSd;
+
+    fillData(); counter(); runSd(); anscombe();
+  </script>
+</body>
+
+</html>

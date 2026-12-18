@@ -1,0 +1,1244 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HW11 - GBM and Ornstein-Uhlenbeck from a random walk, Poisson limit of the multinomial, Markov and Chebyshev</title>
+  <style>
+    body {
+      margin: 0;
+      background: #fbfaf6;
+      color: #1d1d1b;
+      font: 17px/1.55 Georgia, "Times New Roman", serif;
+    }
+
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 28px 18px 80px;
+    }
+
+    header {
+      border-bottom: 2px solid #1d1d1b;
+      padding-bottom: 10px;
+      margin-bottom: 26px;
+    }
+
+    header .course {
+      font: 13px/1.4 "Courier New", monospace;
+      color: #555;
+    }
+
+    h1 {
+      font-size: 30px;
+      line-height: 1.2;
+      margin: 6px 0 8px;
+      font-weight: normal;
+    }
+
+    header .who {
+      font-size: 15px;
+      color: #444;
+    }
+
+    h2 {
+      font-size: 21px;
+      font-weight: normal;
+      margin: 42px 0 10px;
+      border-bottom: 1px solid #c9c5bb;
+      padding-bottom: 3px;
+    }
+
+    h3 {
+      font-size: 17px;
+      margin: 24px 0 6px;
+      font-style: italic;
+      font-weight: normal;
+    }
+
+    code,
+    .mono,
+    td,
+    th,
+    input,
+    select,
+    button,
+    textarea {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 14px;
+    }
+
+    code {
+      background: #efece4;
+      padding: 0 3px;
+      word-break: break-all;
+    }
+
+    a {
+      color: #1a4f9c;
+    }
+
+    table {
+      border-collapse: collapse;
+      margin: 8px 0 14px;
+    }
+
+    td,
+    th {
+      border: 1px solid #b9b4a8;
+      padding: 4px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #efece4;
+      font-weight: normal;
+    }
+
+    .controls {
+      margin: 10px 0;
+      padding: 10px 12px;
+      border: 1px dashed #a8a397;
+      background: #f4f2ec;
+    }
+
+    .controls label {
+      display: block;
+      margin: 4px 0;
+    }
+
+    .controls .inline label {
+      display: inline;
+      margin-right: 14px;
+    }
+
+    textarea,
+    input[type=text] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 4px;
+      border: 1px solid #999;
+      background: #fff;
+    }
+
+    input[type=number] {
+      width: 90px;
+    }
+
+    button {
+      padding: 3px 10px;
+      cursor: pointer;
+      background: #fff;
+      border: 1px solid #555;
+      margin-top: 4px;
+    }
+
+    button:hover {
+      background: #eee;
+    }
+
+    .warn {
+      color: #8b1e1e;
+      font-size: 14px;
+    }
+
+    .result {
+      font-family: "Courier New", monospace;
+      font-size: 14.5px;
+      border: 1px solid #ddd8cc;
+      padding: 6px 12px;
+      background: #fff;
+      margin: 10px 0;
+      word-break: break-all;
+    }
+
+    .steps {
+      border: 1px solid #ddd8cc;
+      background: #fff;
+    }
+
+    .steps .s {
+      padding: 6px 10px;
+      border-bottom: 1px dotted #ccc;
+    }
+
+    .steps .s:last-child {
+      border-bottom: 0;
+    }
+
+    .steps .lbl {
+      font-size: 14px;
+      color: #8b1e1e;
+    }
+
+    .steps .val {
+      font-family: "Courier New", monospace;
+      font-size: 13.5px;
+      word-break: break-all;
+    }
+
+    .flow {
+      font-family: "Courier New", monospace;
+      font-size: 14px;
+      line-height: 1.5;
+      background: #fff;
+      border: 1px solid #ddd8cc;
+      padding: 10px 14px;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    figure {
+      margin: 16px 0;
+    }
+
+    figcaption {
+      font-size: 14px;
+      color: #555;
+      margin-top: 4px;
+    }
+
+    canvas {
+      max-width: 100%;
+      display: block;
+      background: #fff;
+      border: 1px solid #ddd8cc;
+    }
+
+    .note {
+      font-size: 15px;
+      color: #444;
+    }
+
+    .tablewrap {
+      overflow-x: auto;
+    }
+
+    dl dt {
+      font-weight: bold;
+      margin-top: 14px;
+    }
+
+    dl dd {
+      margin: 2px 0 0 0;
+    }
+
+    footer {
+      margin-top: 60px;
+      border-top: 1px solid #c9c5bb;
+      padding-top: 8px;
+      font-size: 14px;
+      color: #555;
+    }
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 12px;
+    }
+
+    @media (max-width: 640px) {
+      .grid2 { grid-template-columns: 1fr; }
+    }
+
+    .grid2 figure { margin: 4px 0; }
+    select { padding: 2px; }
+  </style>
+</head>
+
+<body>
+  <main>
+    <header>
+      <div class="course">Statistics, MSc Cybersecurity, Sapienza, a.y. 2026/27, homework 11</div>
+      <h1>GBM and Ornstein&ndash;Uhlenbeck from a random walk, the Poisson limit of the multinomial, Markov and
+        Chebyshev</h1>
+      <div class="who">December 2026</div>
+    </header>
+
+    <p>Exercise 1 takes the random walk of HW4, turns it into Brownian motion and then changes only the update rule to
+      get two new processes: Geometric Brownian Motion (GBM) and the mean-reverting Ornstein&ndash;Uhlenbeck (OU)
+      process. Exercise 2 proves that the counts of rare categories in a multinomial become independent Poisson
+      variables, and checks it numerically. Exercise 3 proves Markov's and Chebyshev's inequalities and uses them,
+      in particular for the weak law of large numbers.</p>
+
+    <h2>Exercise 1. Brownian motion, GBM and Ornstein&ndash;Uhlenbeck from a random walk</h2>
+
+    <h3>1.1 From the random walk to Brownian motion</h3>
+    <p>In HW4 the score of an attacker was a random walk S<sub>k</sub> = &xi;<sub>1</sub> + &hellip; +
+      &xi;<sub>k</sub> with independent steps &xi; = &plusmn;1 (mean 0, variance 1), so Var S<sub>k</sub> = k. To get
+      a process in continuous time I cut [0, T] into n steps of length dt = T/n and multiply every step by &radic;dt:</p>
+    <div class="flow">W(t_k) = sqrt(dt) * (xi_1 + ... + xi_k),      t_k = k dt
+
+E W(t) = 0,      Var W(t) = k dt = t</div>
+    <p>The steps must be scaled by &radic;dt and not by dt: with dt the variance would be k dt&sup2; = t dt &rarr; 0
+      and the walk would collapse to 0, with 1 it would explode. By the CLT (HW4) W(t) is approximately N(0, t) when n
+      is large, and increments over disjoint time intervals are sums of different steps, so they are independent.
+      Donsker's theorem says that the whole path converges to <b>Brownian motion</b>: W<sub>0</sub> = 0, independent
+      increments, W<sub>t</sub> &minus; W<sub>s</sub> ~ N(0, t &minus; s), continuous paths, and
+      Cov(W<sub>s</sub>, W<sub>t</sub>) = min(s, t).</p>
+    <p>A general diffusion dX = a(X) dt + b(X) dW is simulated with the same steps, changing only the update
+      (Euler&ndash;Maruyama scheme):</p>
+    <div class="flow">X_{k+1} = X_k + a(X_k) dt + b(X_k) sqrt(dt) xi_{k+1}</div>
+    <p>With a = 0 and b = &sigma; this is the random walk itself. The three processes of the exercise:</p>
+    <div class="tablewrap">
+      <table>
+        <tr>
+          <th>process</th>
+          <th>equation</th>
+          <th>drift a(x)</th>
+          <th>noise b(x)</th>
+          <th>random-walk update</th>
+        </tr>
+        <tr>
+          <td>Brownian motion</td>
+          <td>dX = &sigma; dW</td>
+          <td>0</td>
+          <td>&sigma;</td>
+          <td>X += &sigma;&radic;dt &xi;</td>
+        </tr>
+        <tr>
+          <td>GBM</td>
+          <td>dS = &mu;S dt + &sigma;S dW</td>
+          <td>&mu;x</td>
+          <td>&sigma;x</td>
+          <td>S *= 1 + &mu; dt + &sigma;&radic;dt &xi;</td>
+        </tr>
+        <tr>
+          <td>Ornstein&ndash;Uhlenbeck</td>
+          <td>dX = &theta;(m &minus; X) dt + &sigma; dW</td>
+          <td>&theta;(m &minus; x)</td>
+          <td>&sigma;</td>
+          <td>X += &theta;(m &minus; X) dt + &sigma;&radic;dt &xi;</td>
+        </tr>
+      </table>
+    </div>
+
+    <h3>1.2 Geometric Brownian motion</h3>
+    <p>In GBM the noise is proportional to the current value: the steps are percentages, not fixed amounts. It is the
+      standard model for prices, and more generally for anything that grows by compounding. To solve the equation I
+      apply It&ocirc;'s formula to log S. Since (dW)&sup2; = dt, the second order term does not vanish:</p>
+    <div class="flow">d log S = dS/S - (1/2) (dS)^2/S^2 = mu dt + sigma dW - (sigma^2/2) dt
+
+S_t = S_0 exp((mu - sigma^2/2) t + sigma W_t)
+log S_t ~ N(log S_0 + (mu - sigma^2/2) t,  sigma^2 t)</div>
+    <p>So log S is a Brownian motion with drift, and S is lognormal. Using E[e<sup>Y</sup>] = e<sup>m + v/2</sup>
+      for Y ~ N(m, v):</p>
+    <div class="flow">E S_t      = S_0 e^{mu t}
+Var S_t    = S_0^2 e^{2 mu t} (e^{sigma^2 t} - 1)
+median S_t = S_0 e^{(mu - sigma^2/2) t}</div>
+    <p>The mean grows at rate &mu; but the median only at &mu; &minus; &sigma;&sup2;/2 ("volatility drag"): the mean
+      is pulled up by a few very large paths. If &sigma;&sup2; &gt; 2&mu; the typical path even goes to 0 while the
+      mean grows. Since log S is exactly a Brownian motion with drift, GBM can also be simulated exactly with the same
+      steps:</p>
+    <div class="flow">S_{k+1} = S_k exp((mu - sigma^2/2) dt + sigma sqrt(dt) xi_{k+1})</div>
+    <p>With &xi; = &plusmn;1 this is a binomial tree: at every step S is multiplied by one of two factors.</p>
+
+    <h3>1.3 The Ornstein&ndash;Uhlenbeck process</h3>
+    <p>The drift &theta;(m &minus; X) pushes the process back towards the level m: down if X &gt; m, up if X &lt; m,
+      harder the further away it is. &theta; is the speed of reversion (a deviation halves in a time ln 2/&theta;). The
+      noise is additive as in Brownian motion. It is a model for quantities that fluctuate around a baseline: the
+      velocity of a particle with friction, interest rates (Vasicek model), the load of a server or the request rate
+      of a network. Multiplying by the integrating factor e<sup>&theta;t</sup> (deterministic, so there is no
+      It&ocirc; correction):</p>
+    <div class="flow">d(e^{theta t} X_t) = e^{theta t} (dX_t + theta X_t dt) = theta m e^{theta t} dt + sigma e^{theta t} dW_t
+
+X_t = m + (X_0 - m) e^{-theta t} + sigma * integral_0^t e^{-theta (t-s)} dW_s</div>
+    <p>The stochastic integral of a deterministic function is Gaussian with mean 0, and by the It&ocirc; isometry its
+      variance is &sigma;&sup2; &int;<sub>0</sub><sup>t</sup> e<sup>&minus;2&theta;(t&minus;s)</sup> ds:</p>
+    <div class="flow">E X_t   = m + (X_0 - m) e^{-theta t}                 -> m
+Var X_t = sigma^2 (1 - e^{-2 theta t}) / (2 theta)       -> sigma^2 / (2 theta)
+Cov(X_s, X_{s+h}) = e^{-theta h} Var X_s</div>
+    <p>So X<sub>t</sub> is normal and converges to the <b>stationary law</b> N(m, &sigma;&sup2;/(2&theta;)). The
+      exact update over one step follows from the same formula with t = dt:</p>
+    <div class="flow">X_{k+1} = m + (X_k - m) e^{-theta dt} + sigma sqrt((1 - e^{-2 theta dt}) / (2 theta)) xi_{k+1}</div>
+    <p>Both this and the Euler update X<sub>k+1</sub> = (1 &minus; &theta;dt) X<sub>k</sub> + &theta;m dt +
+      &sigma;&radic;dt &xi; are AR(1) processes, with coefficient &phi; = e<sup>&minus;&theta;dt</sup> &asymp;
+      1 &minus; &theta;dt. So OU is the continuous-time AR(1), and the random walk is the case &phi; = 1 (&theta; = 0),
+      the boundary where the process stops being stationary.</p>
+
+    <h3>1.4 Simulation</h3>
+    <p>For every path the same steps &xi; drive the three processes (common random numbers), so all the differences
+      in the figures come from the update rule and not from the randomness. Means and variances at each time are
+      accumulated while simulating, so the paths do not need to be stored. The random numbers come from a seeded
+      generator, so the figures and the numbers in the text are reproducible.</p>
+    <div class="controls">
+      <span class="inline">
+        <label>T <input id="T" type="number" value="10" min="0.5" max="100" step="0.5"></label>
+        <label>steps n <input id="nSteps" type="number" value="1000" min="10" max="20000"></label>
+        <label>paths <input id="nPaths" type="number" value="2000" min="20" max="20000"></label>
+        <label>seed <input id="seed1" type="number" value="11"></label>
+      </span><br>
+      <span class="inline">
+        <label>X<sub>0</sub> = S<sub>0</sub> <input id="x0" type="number" value="1" step="0.1"></label>
+        <label>&sigma; <input id="sig" type="number" value="0.3" min="0.01" step="0.05"></label>
+        <label>&mu; (GBM) <input id="mu" type="number" value="0.1" step="0.05"></label>
+        <label>&theta; (OU) <input id="th" type="number" value="1" min="0.01" step="0.1"></label>
+        <label>m (OU) <input id="mOU" type="number" value="2" step="0.1"></label>
+      </span><br>
+      <span class="inline">
+        <label>steps &xi; <select id="stepType">
+            <option value="rw" selected>&plusmn;1 (random walk)</option>
+            <option value="gauss">N(0, 1)</option>
+          </select></label>
+        <label>update <select id="scheme">
+            <option value="euler" selected>random walk (Euler)</option>
+            <option value="exact">exact transition</option>
+          </select></label>
+      </span><br>
+      <button id="simBtn">simulate</button> <span class="note" id="simInfo"></span>
+    </div>
+
+    <figure><canvas id="pB" width="740" height="230"></canvas>
+      <figcaption>Fig. 1. Brownian motion X<sub>0</sub> + &sigma;W<sub>t</sub>, 20 paths. Dashed: mean. Dotted: 95 %
+        band X<sub>0</sub> &plusmn; 1.96&sigma;&radic;t.</figcaption>
+    </figure>
+    <figure><canvas id="pG" width="740" height="230"></canvas>
+      <figcaption>Fig. 2. GBM, 20 paths. Dashed: mean S<sub>0</sub>e<sup>&mu;t</sup>. Green: median
+        S<sub>0</sub>e<sup>(&mu;&minus;&sigma;&sup2;/2)t</sup>. Dotted: 2.5 % and 97.5 % quantiles of the lognormal
+        law.</figcaption>
+    </figure>
+    <figure><canvas id="pO" width="740" height="230"></canvas>
+      <figcaption>Fig. 3. OU, 20 paths. Dashed: mean m + (X<sub>0</sub> &minus; m)e<sup>&minus;&theta;t</sup>.
+        Dotted: 95 % band, which stops widening at m &plusmn; 1.96&sigma;/&radic;(2&theta;).</figcaption>
+    </figure>
+    <figure><canvas id="pS" width="740" height="230"></canvas>
+      <figcaption>Fig. 4. One path of each process, driven by the same steps &xi;: Brownian motion (grey), GBM (blue),
+        OU (red). Dashed: the OU level m.</figcaption>
+    </figure>
+    <p>Fig. 4 shows the three update rules at work on the same sequence of coin flips. The Brownian motion and the OU
+      path go up and down at the same moments, but OU is always pulled back towards m, so a long run of +1 steps that
+      takes the Brownian motion far away only moves OU a little. GBM moves in the same direction too, but its steps
+      are proportional to its level: they are small when S is small and large when S is large. On the log scale GBM
+      would look exactly like the Brownian motion with a drift.</p>
+
+    <h3>1.5 Means and variances</h3>
+    <figure><canvas id="pSd" width="740" height="240"></canvas>
+      <figcaption>Fig. 5. Standard deviation over the paths against t (log scale). Dots: simulation. Lines: theory,
+        &sigma;&radic;t for Brownian motion (grey), the lognormal formula for GBM (blue),
+        &sigma;&radic;((1 &minus; e<sup>&minus;2&theta;t</sup>)/(2&theta;)) for OU (red).</figcaption>
+    </figure>
+    <p>Mean, variance and skewness at time T, over all the paths:</p>
+    <div class="tablewrap">
+      <table id="momTable"></table>
+    </div>
+    <p id="momText"></p>
+
+    <h3>1.6 Terminal distributions</h3>
+    <div class="grid2">
+      <figure><canvas id="hB" width="365" height="180"></canvas>
+        <figcaption>Brownian motion at T. Red: N(X<sub>0</sub>, &sigma;&sup2;T).</figcaption>
+      </figure>
+      <figure><canvas id="hO" width="365" height="180"></canvas>
+        <figcaption>OU at T. Red: N(E X<sub>T</sub>, Var X<sub>T</sub>). Dashed: stationary law.</figcaption>
+      </figure>
+      <figure><canvas id="hG" width="365" height="180"></canvas>
+        <figcaption>GBM at T (cut at the 99.5 % quantile). Red: lognormal density.</figcaption>
+      </figure>
+      <figure><canvas id="hL" width="365" height="180"></canvas>
+        <figcaption>log S<sub>T</sub>. Red: N(log S<sub>0</sub> + (&mu; &minus; &sigma;&sup2;/2)T,
+          &sigma;&sup2;T).</figcaption>
+      </figure>
+    </div>
+    <p class="note">Fig. 6. Histograms of the values at time T over all the paths, scaled to densities.</p>
+    <p>Even if the steps are &plusmn;1, the terminal values of Brownian motion and OU are close to normal, by the CLT:
+      they are (weighted) sums of many independent steps. GBM is the exponential of such a sum, so it is lognormal:
+      strictly positive, strongly skewed to the right, with the median below the mean. Its log is again normal (last
+      panel). The OU histogram is already almost on top of the stationary law: after a time of a few 1/&theta; the
+      starting point is forgotten.</p>
+
+    <h3>1.7 Stationarity and memory</h3>
+    <p>A process is (strictly) stationary if its law does not change with time. Brownian motion is not: its variance
+      &sigma;&sup2;t grows without limit. GBM is not either: both mean and variance grow exponentially. OU started at
+      X<sub>0</sub> is not stationary at the beginning, but its law converges to N(m, &sigma;&sup2;/(2&theta;)), and if
+      X<sub>0</sub> is drawn from this law the process is stationary from the start. To measure memory I take the
+      value at t<sub>0</sub> = T/2 and look at its correlation with the value h time units later, over all the
+      paths:</p>
+    <figure><canvas id="pAc" width="740" height="230"></canvas>
+      <figcaption>Fig. 7. Corr(X<sub>t<sub>0</sub></sub>, X<sub>t<sub>0</sub>+h</sub>) against h, t<sub>0</sub> = T/2.
+        Dots: simulation. Lines: theory, &radic;(t<sub>0</sub>/(t<sub>0</sub>+h)) for Brownian motion and for
+        log S (grey, blue), e<sup>&minus;&theta;h</sup>&radic;(v(t<sub>0</sub>)/v(t<sub>0</sub>+h)) for OU (red).</figcaption>
+    </figure>
+    <p>For Brownian motion Cov(W<sub>t<sub>0</sub></sub>, W<sub>t<sub>0</sub>+h</sub>) = t<sub>0</sub>, so the
+      correlation is &radic;(t<sub>0</sub>/(t<sub>0</sub>+h)): it decreases only because new variance is added, the
+      value at t<sub>0</sub> stays in the sum forever. Every shock has a permanent effect. The same holds for log S
+      (in GBM the shocks are even compounded). For OU the effect of a shock decays like e<sup>&minus;&theta;h</sup>:
+      after a few 1/&theta; time units the process has forgotten where it was. The increments of all three processes
+      come from independent steps, so the difference is entirely in how the update rule uses the past.</p>
+    <div class="tablewrap">
+      <table>
+        <tr>
+          <th></th>
+          <th>Brownian motion</th>
+          <th>GBM</th>
+          <th>OU</th>
+        </tr>
+        <tr>
+          <td>law at time t</td>
+          <td>normal</td>
+          <td>lognormal</td>
+          <td>normal</td>
+        </tr>
+        <tr>
+          <td>mean</td>
+          <td>X<sub>0</sub></td>
+          <td>S<sub>0</sub>e<sup>&mu;t</sup></td>
+          <td>m + (X<sub>0</sub> &minus; m)e<sup>&minus;&theta;t</sup> &rarr; m</td>
+        </tr>
+        <tr>
+          <td>variance</td>
+          <td>&sigma;&sup2;t &rarr; &infin;</td>
+          <td>S<sub>0</sub>&sup2;e<sup>2&mu;t</sup>(e<sup>&sigma;&sup2;t</sup> &minus; 1) &rarr; &infin;</td>
+          <td>&sigma;&sup2;(1 &minus; e<sup>&minus;2&theta;t</sup>)/(2&theta;) &rarr; &sigma;&sup2;/(2&theta;)</td>
+        </tr>
+        <tr>
+          <td>values</td>
+          <td>all of R</td>
+          <td>positive</td>
+          <td>all of R</td>
+        </tr>
+        <tr>
+          <td>noise</td>
+          <td>additive</td>
+          <td>multiplicative</td>
+          <td>additive</td>
+        </tr>
+        <tr>
+          <td>stationary</td>
+          <td>no</td>
+          <td>no</td>
+          <td>yes, in the limit: N(m, &sigma;&sup2;/(2&theta;))</td>
+        </tr>
+        <tr>
+          <td>memory</td>
+          <td>permanent</td>
+          <td>permanent, compounded</td>
+          <td>fades like e<sup>&minus;&theta;h</sup></td>
+        </tr>
+        <tr>
+          <td>forecast far ahead</td>
+          <td>X<sub>t</sub>, error grows like &radic;h</td>
+          <td>S<sub>t</sub>e<sup>&mu;h</sup>, error grows exponentially</td>
+          <td>m, error bounded</td>
+        </tr>
+      </table>
+    </div>
+    <p>One practical consequence: OU is ergodic, the time average of one long path converges to m, so the parameters
+      can be estimated from one long history, and a "normal" band m &plusmn; 3&sigma;/&radic;(2&theta;) exists. This is
+      the right model for a monitored quantity with a baseline, such as the request rate of a server, and a value out
+      of the band is an anomaly. Cumulative quantities (bytes exfiltrated, number of infected machines) have no
+      baseline and behave like Brownian motion or GBM: there is no fixed band, only one that widens with time.</p>
+    <p>About the update rule: with the default dt = 0.01 the random-walk (Euler) update and the exact transition give
+      practically the same results (the menu above switches between them). The Euler update for GBM has a small bias
+      (its mean is S<sub>0</sub>(1 + &mu;dt)<sup>n</sup> instead of S<sub>0</sub>e<sup>&mu;T</sup>, and its variance is a bit smaller) and can even become negative if &sigma;&radic;dt is
+      large; the exact update never does.</p>
+
+    <h2>Exercise 2. The multinomial converges to independent Poisson variables</h2>
+
+    <h3>2.1 Setting</h3>
+    <p>n independent trials, each falls in one of k + 1 cells: cell j with probability p<sub>j</sub>
+      (j = 1..k), or the last cell ("nothing happened") with probability p<sub>0</sub> = 1 &minus; &Sigma;
+      p<sub>j</sub>. The counts N<sub>1</sub>, &hellip;, N<sub>k</sub> of the first k cells have the multinomial law:
+      for n<sub>1</sub>, &hellip;, n<sub>k</sub> &ge; 0 with s = n<sub>1</sub> + &hellip; + n<sub>k</sub> &le; n,</p>
+    <div class="flow">P(N_1 = n_1, ..., N_k = n_k) = n! / (n_1! ... n_k! (n - s)!) * p_1^{n_1} ... p_k^{n_k} * p_0^{n - s}</div>
+    <p>The rare-events regime: the k cells have probabilities p<sub>j</sub> = &lambda;<sub>j</sub>/n with
+      &lambda;<sub>j</sub> fixed, so the expected count n p<sub>j</sub> = &lambda;<sub>j</sub> does not change as n
+      grows. Let &Lambda; = &lambda;<sub>1</sub> + &hellip; + &lambda;<sub>k</sub>, so p<sub>0</sub> = 1 &minus;
+      &Lambda;/n. Example: n connections, each one is a port scan with probability &lambda;<sub>1</sub>/n, a brute force
+      attempt with probability &lambda;<sub>2</sub>/n, normal traffic otherwise.</p>
+    <p><b>Theorem.</b> For fixed n<sub>1</sub>, &hellip;, n<sub>k</sub>,</p>
+    <div class="flow">lim_{n -> inf} P(N_1 = n_1, ..., N_k = n_k) = prod_{j=1..k} e^{-lambda_j} lambda_j^{n_j} / n_j!</div>
+    <p>that is, N<sub>1</sub>, &hellip;, N<sub>k</sub> converge to <b>independent</b> Poisson(&lambda;<sub>j</sub>)
+      variables. For k = 1 this is the classical binomial to Poisson limit (law of rare events).</p>
+
+    <h3>2.2 Proof</h3>
+    <p>Fix n<sub>1</sub>, &hellip;, n<sub>k</sub> and s = &Sigma; n<sub>j</sub>, and take n &gt; s. Substitute
+      p<sub>j</sub> = &lambda;<sub>j</sub>/n and p<sub>0</sub> = 1 &minus; &Lambda;/n. The powers of n collect into
+      n<sup>s</sup>:</p>
+    <div class="flow">P = n! / ((n - s)! n^s)  *  prod_j (lambda_j^{n_j} / n_j!)  *  (1 - Lambda/n)^n  *  (1 - Lambda/n)^{-s}</div>
+    <p>Now let n &rarr; &infin; with s fixed, and look at the three factors that depend on n:</p>
+    <ol>
+      <li>n!/((n &minus; s)! n<sup>s</sup>) = n(n &minus; 1)&hellip;(n &minus; s + 1)/n<sup>s</sup> =
+        (1 &minus; 0/n)(1 &minus; 1/n)&hellip;(1 &minus; (s &minus; 1)/n) &rarr; 1, a product of a fixed number s of
+        factors, each going to 1;</li>
+      <li>(1 &minus; &Lambda;/n)<sup>n</sup> &rarr; e<sup>&minus;&Lambda;</sup>, the limit that defines the exponential
+        (take the log: n log(1 &minus; &Lambda;/n) = n(&minus;&Lambda;/n + O(1/n&sup2;)) &rarr; &minus;&Lambda;);</li>
+      <li>(1 &minus; &Lambda;/n)<sup>&minus;s</sup> &rarr; 1, since s is fixed.</li>
+    </ol>
+    <p>So P &rarr; e<sup>&minus;&Lambda;</sup> &prod; &lambda;<sub>j</sub><sup>n<sub>j</sub></sup>/n<sub>j</sub>!, and
+      since e<sup>&minus;&Lambda;</sup> = &prod; e<sup>&minus;&lambda;<sub>j</sub></sup> this is the product of the
+      Poisson probabilities. &#8718;</p>
+    <p>The limit probabilities add up to 1, so by Scheff&eacute;'s lemma the pointwise convergence of the
+      probabilities implies convergence in total variation: sup over all events A of |P<sub>n</sub>(A) &minus; Q(A)|
+      &rarr; 0, and in particular convergence in distribution.</p>
+
+    <h3>2.3 A second proof with generating functions</h3>
+    <p>Each trial contributes the vector (1{cell 1}, &hellip;, 1{cell k}), so the joint probability generating
+      function of one trial is p<sub>0</sub> + &Sigma; p<sub>j</sub>z<sub>j</sub> = 1 + &Sigma;
+      p<sub>j</sub>(z<sub>j</sub> &minus; 1). The trials are independent, so</p>
+    <div class="flow">G_n(z) = E[z_1^{N_1} ... z_k^{N_k}] = (1 + (1/n) sum_j lambda_j (z_j - 1))^n
+       -> exp(sum_j lambda_j (z_j - 1)) = prod_j e^{lambda_j (z_j - 1)}</div>
+    <p>e<sup>&lambda;(z &minus; 1)</sup> is the generating function of Poisson(&lambda;), and a generating function
+      that factorises is that of independent components. By the continuity theorem for generating functions this
+      gives again the convergence in distribution.</p>
+
+    <h3>2.4 Where the dependence goes</h3>
+    <p>For fixed n the counts are dependent: they share the same n trials, a trial in cell 1 cannot be in cell 2, and
+      they are negatively correlated:</p>
+    <div class="flow">Cov(N_i, N_j) = -n p_i p_j = -lambda_i lambda_j / n  -> 0
+Var N_j      = n p_j (1 - p_j) = lambda_j (1 - lambda_j / n)  -> lambda_j = E N_j</div>
+    <p>The covariance goes to 0 like 1/n, and the variance tends to the mean, which is the characteristic property
+      of the Poisson law. The "nothing" count N<sub>0</sub> = n &minus; &Sigma; N<sub>j</sub> is of course not Poisson:
+      it is almost n, and all the dependence is carried by it. Two other facts are exact already for finite n and
+      survive in the limit: the total N<sub>1</sub> + &hellip; + N<sub>k</sub> is Binomial(n, &Lambda;/n) &rarr;
+      Poisson(&Lambda;) (superposition), and given the total, each event is of type j with probability
+      &lambda;<sub>j</sub>/&Lambda; (thinning). In the limit these are the two properties of a Poisson stream of
+      events split into independent sub-streams.</p>
+
+    <h3>2.5 Speed of convergence</h3>
+    <p>Le Cam's inequality gives the speed. One trial is a vector with a 1 in cell j with probability
+      p<sub>j</sub>; compare it with a vector of independent Poisson(p<sub>j</sub>). With p = &Sigma; p<sub>j</sub> =
+      &Lambda;/n, the probabilities are: all zeros 1 &minus; p against e<sup>&minus;p</sup>, a single 1 in cell j
+      p<sub>j</sub> against p<sub>j</sub>e<sup>&minus;p</sup>, anything else 0 against 1 &minus; e<sup>&minus;p</sup>
+      &minus; p e<sup>&minus;p</sup>. Adding the differences, the total variation distance of one trial is
+      p(1 &minus; e<sup>&minus;p</sup>) &le; p&sup2;. The distance between sums of independent vectors is at most the
+      sum of the distances, so</p>
+    <div class="flow">d_TV(multinomial counts, independent Poissons) <= n (Lambda/n)^2 = Lambda^2 / n
+d_TV(Binomial(n, lambda/n), Poisson(lambda))  <= lambda^2 / n          (one cell)</div>
+    <p>The error goes to 0 like 1/n.</p>
+
+    <h3>2.6 Numerical check with three cells</h3>
+    <p>Three cells: cell 1 with probability &lambda;<sub>1</sub>/n, cell 2 with &lambda;<sub>2</sub>/n, cell 3 the
+      rest. The exact probabilities are computed with the recursion P(k+1) = P(k) &middot; (n &minus; k)/(k + 1)
+      &middot; p/(1 &minus; p) of the binomial and with P(N<sub>1</sub> = i, N<sub>2</sub> = j) = P(N<sub>1</sub> = i)
+      &middot; P(Bin(n &minus; i, p<sub>2</sub>/(1 &minus; p<sub>1</sub>)) = j): given N<sub>1</sub> = i, the other
+      n &minus; i trials fall in cell 2 with probability p<sub>2</sub>/(1 &minus; p<sub>1</sub>). The same decomposition
+      is used to sample the multinomial.</p>
+    <div class="controls">
+      <span class="inline">
+        <label>&lambda;<sub>1</sub> <input id="l1" type="number" value="2" min="0.1" step="0.5"></label>
+        <label>&lambda;<sub>2</sub> <input id="l2" type="number" value="1" min="0.1" step="0.5"></label>
+        <label>n <select id="nSel">
+            <option>5</option>
+            <option>10</option>
+            <option selected>30</option>
+            <option>100</option>
+            <option>1000</option>
+            <option>100000</option>
+          </select></label>
+        <label>samples <input id="nSamp" type="number" value="20000" min="100" max="200000"></label>
+        <label>seed <input id="seed2" type="number" value="11"></label>
+      </span><br>
+      <button id="mnBtn">compute</button>
+    </div>
+    <figure><canvas id="pMarg" width="740" height="220"></canvas>
+      <figcaption>Fig. 8. Marginal law of N<sub>1</sub> at the selected n: exact multinomial marginal
+        Binomial(n, &lambda;<sub>1</sub>/n) (bars), Poisson(&lambda;<sub>1</sub>) (red dots), simulated frequencies
+        (black dots).</figcaption>
+    </figure>
+    <p>Simulated moments at the selected n, compared with the exact multinomial values and with the Poisson limit:</p>
+    <div class="tablewrap">
+      <table id="mcTable"></table>
+    </div>
+    <p>Joint probabilities P(N<sub>1</sub> = i, N<sub>2</sub> = j) at the selected n, exact multinomial / product of
+      Poissons:</p>
+    <div class="tablewrap">
+      <table id="jointTable"></table>
+    </div>
+    <p>Exact total variation distance d<sub>TV</sub> = &frac12; &Sigma; |P &minus; Q| against n:</p>
+    <div class="tablewrap">
+      <table id="tvTable"></table>
+    </div>
+    <figure><canvas id="pTv" width="740" height="240"></canvas>
+      <figcaption>Fig. 9. Total variation distance against n (both axes logarithmic): marginal of N<sub>1</sub>
+        (black), joint law of (N<sub>1</sub>, N<sub>2</sub>) (red), Le Cam bound &Lambda;&sup2;/n (dashed).</figcaption>
+    </figure>
+    <p id="tvText"></p>
+
+    <h2>Exercise 3. Markov's and Chebyshev's inequalities</h2>
+
+    <h3>3.1 Markov's inequality</h3>
+    <p><b>Statement.</b> If X &ge; 0 and E X &lt; &infin;, then for every a &gt; 0</p>
+    <div class="flow">P(X >= a) <= E[X] / a</div>
+    <p>Equivalently, with a = c&middot;E X: P(X &ge; c E X) &le; 1/c. A non-negative variable exceeds c times its mean
+      with probability at most 1/c, whatever its distribution. For example, at most 10 % of the hosts of a network can
+      send more than 10 times the average traffic.</p>
+    <p><b>Proof, discrete case.</b> Let X take the values x &ge; 0 with probabilities p(x). Split the sum that defines
+      the mean into the values below a and those from a on. The first part is &ge; 0, and in the second part x &ge; a:</p>
+    <div class="flow">E X = sum_{x < a} x p(x) + sum_{x >= a} x p(x) >= sum_{x >= a} x p(x) >= a sum_{x >= a} p(x) = a P(X >= a)</div>
+    <p><b>Proof, continuous case.</b> The same steps with a density f, f(x) = 0 for x &lt; 0:</p>
+    <div class="flow">E X = integral_0^a x f(x) dx + integral_a^inf x f(x) dx >= integral_a^inf x f(x) dx >= a integral_a^inf f(x) dx = a P(X >= a)</div>
+    <p><b>General proof</b> (covers both, and also mixed distributions). For every outcome,
+      a&middot;1{X &ge; a} &le; X: if X &ge; a the left side is a &le; X, otherwise it is 0 &le; X. Taking expectations,
+      which preserve inequalities, a P(X &ge; a) &le; E X. &#8718;</p>
+    <p>In both proofs only two things are thrown away: the part of the mean below a, and the excess x &minus; a above
+      a. The bound is therefore attained when there is nothing to throw away: X = a with probability E X / a and
+      X = 0 otherwise gives P(X &ge; a) = E X / a exactly. So it cannot be improved without more information. The
+      assumption X &ge; 0 is needed: X = &plusmn;10<sup>6</sup> with probability 1/2 each has mean 0, but
+      P(X &ge; 1) = 1/2.</p>
+
+    <h3>3.2 Chebyshev's inequality</h3>
+    <p><b>Statement.</b> If E X = &mu; and Var X = &sigma;&sup2; &lt; &infin;, then for every &epsilon; &gt; 0</p>
+    <div class="flow">P(|X - mu| >= eps) <= sigma^2 / eps^2,      or with eps = k sigma:   P(|X - mu| >= k sigma) <= 1 / k^2</div>
+    <p><b>Proof from Markov.</b> Y = (X &minus; &mu;)&sup2; is non-negative with E Y = &sigma;&sup2;, and the events
+      {|X &minus; &mu;| &ge; &epsilon;} and {Y &ge; &epsilon;&sup2;} are the same. Markov's inequality applied to Y with
+      a = &epsilon;&sup2; gives P(|X &minus; &mu;| &ge; &epsilon;) = P(Y &ge; &epsilon;&sup2;) &le; &sigma;&sup2;/&epsilon;&sup2;.
+      &#8718;</p>
+    <p><b>Direct proof, discrete and continuous.</b> Keep only the values far from the mean, where
+      (x &minus; &mu;)&sup2; &ge; &epsilon;&sup2;:</p>
+    <div class="flow">sigma^2 = sum_x (x - mu)^2 p(x) >= sum_{|x - mu| >= eps} (x - mu)^2 p(x) >= eps^2 P(|X - mu| >= eps)
+
+sigma^2 = integral (x - mu)^2 f(x) dx >= integral_{|x - mu| >= eps} (x - mu)^2 f(x) dx >= eps^2 P(|X - mu| >= eps)</div>
+    <p>Here X can take any sign: the non-negative variable is (X &minus; &mu;)&sup2;. Consequences, valid for every
+      distribution with a variance: at most 25 % of the mass is beyond 2&sigma; from the mean, 11.1 % beyond 3&sigma;,
+      1 % beyond 10&sigma;. For k &le; 1 the bound is &ge; 1 and says nothing. It is attained by the three-point law
+      X = &mu; &plusmn; k&sigma; with probability 1/(2k&sup2;) each and X = &mu; otherwise: its variance is
+      2&middot;k&sup2;&sigma;&sup2;/(2k&sup2;) = &sigma;&sup2; and P(|X &minus; &mu;| &ge; k&sigma;) = 1/k&sup2;.</p>
+
+    <h3>3.3 Bounds against the true tails</h3>
+    <p>Exact tail probabilities of some distributions, compared with the two bounds and with a sample of 100000
+      values. Markov is evaluated at a = c&middot;E X, Chebyshev at k standard deviations.</p>
+    <div class="controls">
+      <span class="inline">
+        <label>c <input id="cM" type="number" value="3" min="1" step="0.5"></label>
+        <label>k <input id="kC" type="number" value="2" min="1" step="0.5"></label>
+        <label>distribution for the figures <select id="dSel"></select></label>
+        <label>seed <input id="seed3" type="number" value="11"></label>
+      </span><br>
+      <button id="ineqBtn">compute</button>
+    </div>
+    <div class="tablewrap">
+      <table id="ineqTable"></table>
+    </div>
+    <div class="grid2">
+      <figure><canvas id="pMk" width="365" height="200"></canvas>
+        <figcaption>Fig. 10. P(X &ge; c E X) against c: exact (black), sample (dots), Markov 1/c (red).</figcaption>
+      </figure>
+      <figure><canvas id="pCh" width="365" height="200"></canvas>
+        <figcaption>Fig. 11. P(|X &minus; &mu;| &ge; k&sigma;) against k: exact (black), sample (dots), Chebyshev
+          1/k&sup2; (red), normal law (dashed).</figcaption>
+      </figure>
+    </div>
+    <p id="ineqText"></p>
+
+    <h3>3.4 Application: the weak law of large numbers</h3>
+    <p>Let X<sub>1</sub>, &hellip;, X<sub>n</sub> be independent with mean &mu; and variance &sigma;&sup2;, and
+      X&#772;<sub>n</sub> their average. Then E X&#772;<sub>n</sub> = &mu; and, by independence,
+      Var X&#772;<sub>n</sub> = n&sigma;&sup2;/n&sup2; = &sigma;&sup2;/n. Chebyshev applied to X&#772;<sub>n</sub>:</p>
+    <div class="flow">P(|Xbar_n - mu| >= eps) <= sigma^2 / (n eps^2)  -> 0     for every eps > 0</div>
+    <p>So X&#772;<sub>n</sub> &rarr; &mu; in probability. This is the proof of the weak LLN used in HW4, and it needs
+      only a finite variance, not the shape of the distribution. Check with X ~ Exponential(1) (&mu; = &sigma; = 1),
+      &epsilon; = 0.1, 2000 repetitions for each n:</p>
+    <div class="controls"><button id="llnBtn">simulate</button></div>
+    <div class="tablewrap">
+      <table id="llnTable"></table>
+    </div>
+    <p>The simulated probability goes to 0 and is always below the Chebyshev bound. The bound is useless for small n
+      (it is &ge; 1) and loose for large n, where the real probability decreases much faster, as the normal
+      approximation from the CLT shows. But for the proof of the LLN it is enough that the bound goes to 0.</p>
+
+
+    <h3>3.5 Other applications</h3>
+    <p><b>Sample size without assumptions.</b> To estimate a proportion p (e.g. the fraction of phishing e-mails that
+      get clicked) within &plusmn;&epsilon; with probability at least 1 &minus; &delta;, Chebyshev with
+      &sigma;&sup2; = p(1 &minus; p) &le; 1/4 gives the sufficient size</p>
+    <div class="flow">P(|phat - p| >= eps) <= 1 / (4 n eps^2) <= delta    =>    n >= 1 / (4 eps^2 delta)</div>
+    <p>With &epsilon; = 0.01 and &delta; = 0.05 this is n = 50000. The normal approximation gives n = 0.25 &middot;
+      (1.96/0.01)&sup2; = 9604. Chebyshev pays about a factor 5 for not assuming anything, but its answer is
+      guaranteed, not approximate.</p>
+    <p><b>Anomaly thresholds.</b> If a metric has mean &mu; and standard deviation &sigma; but an unknown, maybe
+      heavy-tailed distribution, the rule "alarm when |x &minus; &mu;| &ge; k&sigma;" has a false-alarm rate of at most
+      1/k&sup2;. For at most 1 % of false alarms on normal traffic one needs k = 10, while with a normal law k = 2.58
+      would be enough. If only large values matter, the one-sided Cantelli inequality P(X &minus; &mu; &ge; k&sigma;)
+      &le; 1/(1 + k&sup2;) gives k = &radic;99 &asymp; 9.95.</p>
+    <p><b>Stronger bounds from the same idea.</b> Markov applied to other non-negative functions of X gives other
+      inequalities: to |X &minus; &mu;|<sup>p</sup> it gives P(|X &minus; &mu;| &ge; &epsilon;) &le; E|X &minus;
+      &mu;|<sup>p</sup>/&epsilon;<sup>p</sup>, and to e<sup>tX</sup> the Chernoff bound P(X &ge; a) &le;
+      e<sup>&minus;ta</sup> E e<sup>tX</sup>, minimised over t &gt; 0. For sums of independent variables the Chernoff
+      bound decreases exponentially in n, not like 1/n, which is why it is preferred when the moment generating
+      function is known.</p>
+
+    <h3>3.6 Conclusion</h3>
+    <p>Markov and Chebyshev hold for every distribution with a finite mean (and variance), and they cannot be
+      improved in that generality: the two- and three-point laws attain them. The price is that for the usual
+      distributions they are far from the true tail, by one or more orders of magnitude, as the table shows. They
+      are tools for proofs (the LLN) and for guarantees when the distribution is unknown, not for computing
+      probabilities.</p>
+
+    <footer>The code is plain JavaScript inside this page. Random numbers: mulberry32 generator with the given seed,
+      normal values by Box&ndash;Muller. The normal CDF is the one of HW6 (power series and continued fraction).</footer>
+  </main>
+
+  <script>
+    function byId(id) { return document.getElementById(id); }
+    function num(id) { return parseFloat(byId(id).value); }
+    function e3(v) { return v === 0 ? "0" : v.toExponential(2); }
+    function f4(v) { return Math.abs(v) >= 1e4 || (v !== 0 && Math.abs(v) < 1e-3) ? v.toExponential(3) : v.toFixed(4); }
+
+    // ---------- random numbers: mulberry32 with a seed, normal by Box-Muller ----------
+    function makeRng(seed) {
+      var a = seed >>> 0, spare = null;
+      function u() {
+        a = (a + 0x6D2B79F5) >>> 0;
+        var t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      }
+      function gauss() {
+        if (spare !== null) { var s = spare; spare = null; return s; }
+        var u1 = 1 - u(), u2 = u(), r = Math.sqrt(-2 * Math.log(u1));
+        spare = r * Math.sin(2 * Math.PI * u2);
+        return r * Math.cos(2 * Math.PI * u2);
+      }
+      return { u: u, gauss: gauss };
+    }
+
+    // ---------- normal CDF from HW6: power series for |x| < 3, continued fraction for the tails ----------
+    var SQ2PI = Math.sqrt(2 * Math.PI);
+    function phi(t) { return Math.exp(-t * t / 2) / SQ2PI; }
+    function cdfSeries(x) {
+      var z = x / Math.SQRT2, term = z, s = z;
+      for (var n = 1; n < 200; n++) {
+        term *= -z * z / n;
+        var add = term / (2 * n + 1);
+        s += add;
+        if (Math.abs(add) <= 1e-17 * Math.abs(s)) break;
+      }
+      return 0.5 + s / Math.sqrt(Math.PI);
+    }
+    function upperTail(x) { var d = x; for (var k = 80; k >= 1; k--) d = x + k / d; return phi(x) / d; }
+    function Phi(x) { if (Math.abs(x) < 3) return cdfSeries(x); return x > 0 ? 1 - upperTail(x) : upperTail(-x); }
+    function normTail(x) { return x >= 3 ? upperTail(x) : 1 - Phi(x); } // P(Z >= x)
+
+    // ---------- a small chart: lines, bands, bars and dots, linear or log axes ----------
+    function niceStep(r, n) {
+      var s = Math.pow(10, Math.floor(Math.log10(r / n))), f = r / n / s;
+      return s * (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10);
+    }
+    function lab(v) { var s = String(Number(v.toPrecision(4))); return s === "-0" ? "0" : s; }
+    function plot(id, o) {
+      var c = byId(id), g = c.getContext("2d"), W = c.width, H = c.height, L = 48, R = 12, B = 28, T = 10;
+      g.clearRect(0, 0, W, H); g.font = "11px Courier New"; g.lineWidth = 1; g.setLineDash([]);
+      var tx = o.logx ? Math.log10 : function (v) { return v; };
+      var ty = o.logy ? Math.log10 : function (v) { return v; };
+      var x0 = tx(o.xmin), x1 = tx(o.xmax), y0 = ty(o.ymin), y1 = ty(o.ymax);
+      function X(v) { return L + (tx(v) - x0) / (x1 - x0) * (W - L - R); }
+      function Y(v) { return H - B - (ty(v) - y0) / (y1 - y0) * (H - B - T); }
+      function ok(v) { return isFinite(v) && (!o.logy || v > 0); }
+      function hline(y) { g.strokeStyle = "#eee"; g.beginPath(); g.moveTo(L + 1, y); g.lineTo(W - R, y); g.stroke(); }
+      g.fillStyle = "#555";
+      if (o.logy) {
+        for (var e = Math.ceil(y0); e <= y1 + 1e-9; e++) { hline(Y(Math.pow(10, e))); g.fillText("1e" + e, 4, Y(Math.pow(10, e)) + 4); }
+      } else {
+        var st = niceStep(o.ymax - o.ymin, 5);
+        for (var iy = Math.ceil(o.ymin / st - 1e-9); iy * st <= o.ymax + st * 1e-6; iy++) { var v = iy * st; hline(Y(v)); g.fillText(lab(v), 4, Y(v) + 4); }
+      }
+      if (o.logx) {
+        for (var e2 = Math.ceil(x0); e2 <= x1 + 1e-9; e2++) { var s = lab(Math.pow(10, e2)); g.fillText(s, X(Math.pow(10, e2)) - 3 * s.length, H - B + 14); }
+      } else {
+        var sx = niceStep(o.xmax - o.xmin, 8);
+        for (var ix = Math.ceil(o.xmin / sx - 1e-9); ix * sx <= o.xmax + sx * 1e-6; ix++) { var w = ix * sx, s2 = lab(w); g.fillText(s2, X(w) - 3 * s2.length, H - B + 14); }
+      }
+      if (o.xlabel) g.fillText(o.xlabel, W - R - 7 * o.xlabel.length, H - 3);
+      g.strokeStyle = "#999"; g.beginPath(); g.moveTo(L, T); g.lineTo(L, H - B); g.lineTo(W - R, H - B); g.stroke();
+      g.save(); g.beginPath(); g.rect(L, T, W - L - R, H - B - T); g.clip();
+      (o.bars || []).forEach(function (b) {
+        g.fillStyle = b.color || "#cfc9bb";
+        for (var i = 0; i < b.y.length; i++) if (ok(b.y[i])) g.fillRect(X(b.x0[i]), Y(b.y[i]), X(b.x1[i]) - X(b.x0[i]) - 1, H - B - Y(b.y[i]));
+      });
+      (o.bands || []).forEach(function (b) {
+        g.strokeStyle = b.color; g.setLineDash([2, 3]);
+        [b.lo, b.hi].forEach(function (ys) { drawLine(b.x, ys); });
+        g.setLineDash([]);
+      });
+      function drawLine(xs, ys) {
+        g.beginPath(); var on = false;
+        for (var i = 0; i < xs.length; i++) {
+          if (!ok(ys[i])) { on = false; continue; }
+          if (!on) { g.moveTo(X(xs[i]), Y(ys[i])); on = true; } else g.lineTo(X(xs[i]), Y(ys[i]));
+        }
+        g.stroke();
+      }
+      (o.lines || []).forEach(function (l) {
+        g.strokeStyle = l.color; g.lineWidth = l.w || 1.4; g.setLineDash(l.dash || []);
+        drawLine(l.x, l.y); g.lineWidth = 1; g.setLineDash([]);
+      });
+      (o.dots || []).forEach(function (d) {
+        g.fillStyle = d.color; var r = d.r || 2;
+        for (var i = 0; i < d.x.length; i++) if (ok(d.y[i])) g.fillRect(X(d.x[i]) - r, Y(d.y[i]) - r, 2 * r, 2 * r);
+      });
+      g.restore();
+    }
+    function linspace(a, b, k) { var r = []; for (var i = 0; i < k; i++) r.push(a + (b - a) * i / (k - 1)); return r; }
+
+    var COL = { B: "#555", G: "#1a4f9c", O: "#8b1e1e" };
+    var LIGHT = { B: "rgba(85,85,85,0.35)", G: "rgba(26,79,156,0.35)", O: "rgba(139,30,30,0.35)" };
+
+    // ================= Exercise 1 =================
+    function theory(P) {
+      var mu = P.mu, s2 = P.sig * P.sig, x0 = P.x0, th = P.th, m = P.m;
+      return {
+        B: { mean: function () { return x0; }, vr: function (t) { return s2 * t; }, skew: function () { return 0; } },
+        G: {
+          mean: function (t) { return x0 * Math.exp(mu * t); },
+          vr: function (t) { return x0 * x0 * Math.exp(2 * mu * t) * (Math.exp(s2 * t) - 1); },
+          skew: function (t) { var w = Math.exp(s2 * t); return (w + 2) * Math.sqrt(w - 1); },
+          q: function (t, z) { return x0 * Math.exp((mu - s2 / 2) * t + z * Math.sqrt(s2 * t)); }
+        },
+        O: {
+          mean: function (t) { return m + (x0 - m) * Math.exp(-th * t); },
+          vr: function (t) { return s2 * (1 - Math.exp(-2 * th * t)) / (2 * th); },
+          skew: function () { return 0; }
+        }
+      };
+    }
+
+    var SIM = null;
+    function simulate() {
+      var P = {
+        T: num("T"), n: Math.round(num("nSteps")), M: Math.round(num("nPaths")), x0: num("x0"), sig: num("sig"),
+        mu: num("mu"), th: num("th"), m: num("mOU"), rw: byId("stepType").value === "rw", euler: byId("scheme").value === "euler"
+      };
+      var rng = makeRng(Math.round(num("seed1"))), t0 = performance.now();
+      var n = P.n, M = P.M, dt = P.T / n, sq = Math.sqrt(dt), sig = P.sig;
+      var aO = Math.exp(-P.th * dt), sdO = sig * Math.sqrt((1 - aO * aO) / (2 * P.th)), gG = (P.mu - sig * sig / 2) * dt;
+      // time grid where statistics are recorded
+      var stride = Math.max(1, Math.round(n / 200)), idx = [];
+      for (var k = 0; k <= n; k += stride) idx.push(k);
+      if (idx[idx.length - 1] !== n) idx.push(n);
+      var nr = idx.length, KEEP = Math.min(20, M), NL = 21;
+      var k0 = Math.round(n / 2), lagK = [];
+      for (var j = 0; j < NL; j++) lagK.push(k0 + Math.round(j * (n - k0) / (NL - 1)));
+      var names = ["B", "G", "O"], st = {};
+      names.forEach(function (q) {
+        st[q] = { s1: new Float64Array(nr), s2: new Float64Array(nr), keep: [], term: new Float64Array(M), lag: new Float64Array(M * NL) };
+        for (var p = 0; p < KEEP; p++) st[q].keep.push(new Float64Array(nr));
+      });
+      for (var p = 0; p < M; p++) {
+        var b = P.x0, s = P.x0, o = P.x0, r = 0, l = 0;
+        for (var k = 0; k <= n; k++) {
+          if (k > 0) {
+            var xi = P.rw ? (rng.u() < 0.5 ? -1 : 1) : rng.gauss();
+            b += sig * sq * xi;
+            if (P.euler) { s *= 1 + P.mu * dt + sig * sq * xi; o += P.th * (P.m - o) * dt + sig * sq * xi; }
+            else { s *= Math.exp(gG + sig * sq * xi); o = P.m + (o - P.m) * aO + sdO * xi; }
+          }
+          if (k === idx[r]) {
+            st.B.s1[r] += b; st.B.s2[r] += b * b; st.G.s1[r] += s; st.G.s2[r] += s * s; st.O.s1[r] += o; st.O.s2[r] += o * o;
+            if (p < KEEP) { st.B.keep[p][r] = b; st.G.keep[p][r] = s; st.O.keep[p][r] = o; }
+            r++;
+          }
+          while (l < NL && k === lagK[l]) {
+            st.B.lag[p * NL + l] = b; st.G.lag[p * NL + l] = Math.log(Math.max(s, 1e-300)); st.O.lag[p * NL + l] = o; l++;
+          }
+        }
+        st.B.term[p] = b; st.G.term[p] = s; st.O.term[p] = o;
+      }
+      var times = idx.map(function (k) { return k * dt; });
+      SIM = { P: P, st: st, times: times, lagH: lagK.map(function (k) { return (k - k0) * dt; }), t0: k0 * dt, NL: NL, dt: dt };
+      byId("simInfo").textContent = "dt = " + dt.toPrecision(3) + ", " + M + " paths, " + (performance.now() - t0).toFixed(0) + " ms";
+      drawEx1();
+    }
+
+    function meanVar(st, M, r) { var m = st.s1[r] / M; return [m, (st.s2[r] - M * m * m) / (M - 1)]; }
+    function moments(a) {
+      var n = a.length, m = 0, m2 = 0, m3 = 0, i;
+      for (i = 0; i < n; i++) m += a[i];
+      m /= n;
+      for (i = 0; i < n; i++) { var d = a[i] - m; m2 += d * d; m3 += d * d * d; }
+      return { mean: m, vr: m2 / (n - 1), skew: (m3 / n) / Math.pow(m2 / n, 1.5) };
+    }
+    function corr(a, b) {
+      var n = a.length, ma = 0, mb = 0, sab = 0, saa = 0, sbb = 0, i;
+      for (i = 0; i < n; i++) { ma += a[i]; mb += b[i]; }
+      ma /= n; mb /= n;
+      for (i = 0; i < n; i++) { var da = a[i] - ma, db = b[i] - mb; sab += da * db; saa += da * da; sbb += db * db; }
+      return sab / Math.sqrt(saa * sbb);
+    }
+    function quantile(a, q) { var s = Array.prototype.slice.call(a).sort(function (x, y) { return x - y; }); return s[Math.floor(q * (s.length - 1))]; }
+
+    function drawEx1() {
+      var S = SIM, P = S.P, st = S.st, tm = S.times, M = P.M, TH = theory(P), tf = linspace(0, P.T, 200);
+      function pathPlot(id, q, extra) {
+        var keep = st[q].keep, lo = Infinity, hi = -Infinity;
+        var lines = keep.map(function (y) { for (var i = 0; i < y.length; i++) { lo = Math.min(lo, y[i]); hi = Math.max(hi, y[i]); } return { x: tm, y: y, color: LIGHT[q], w: 1 }; });
+        lines = lines.concat(extra.lines);
+        extra.bands.forEach(function (b) { b.lo.forEach(function (v) { lo = Math.min(lo, v); }); b.hi.forEach(function (v) { hi = Math.max(hi, v); }); });
+        if (extra.cap) hi = Math.min(hi, extra.cap);
+        var pad = 0.05 * (hi - lo);
+        plot(id, { xmin: 0, xmax: P.T, ymin: lo - pad, ymax: hi + pad, lines: lines, bands: extra.bands, xlabel: "t" });
+      }
+      var z = 1.959964;
+      pathPlot("pB", "B", {
+        lines: [{ x: tf, y: tf.map(TH.B.mean), color: "#000", dash: [6, 4] }],
+        bands: [{ x: tf, lo: tf.map(function (t) { return P.x0 - z * Math.sqrt(TH.B.vr(t)); }), hi: tf.map(function (t) { return P.x0 + z * Math.sqrt(TH.B.vr(t)); }), color: "#000" }]
+      });
+      pathPlot("pG", "G", {
+        lines: [{ x: tf, y: tf.map(TH.G.mean), color: "#000", dash: [6, 4] }, { x: tf, y: tf.map(function (t) { return TH.G.q(t, 0); }), color: "#2e7d32" }],
+        bands: [{ x: tf, lo: tf.map(function (t) { return TH.G.q(t, -z); }), hi: tf.map(function (t) { return TH.G.q(t, z); }), color: "#000" }]
+      });
+      pathPlot("pO", "O", {
+        lines: [{ x: tf, y: tf.map(TH.O.mean), color: "#000", dash: [6, 4] }],
+        bands: [{ x: tf, lo: tf.map(function (t) { return TH.O.mean(t) - z * Math.sqrt(TH.O.vr(t)); }), hi: tf.map(function (t) { return TH.O.mean(t) + z * Math.sqrt(TH.O.vr(t)); }), color: "#000" }]
+      });
+      // one shared path
+      var yb = st.B.keep[0], yg = st.G.keep[0], yo = st.O.keep[0], lo = Infinity, hi = -Infinity;
+      [yb, yg, yo].forEach(function (y) { for (var i = 0; i < y.length; i++) { lo = Math.min(lo, y[i]); hi = Math.max(hi, y[i]); } });
+      lo = Math.min(lo, P.m); hi = Math.max(hi, P.m);
+      plot("pS", {
+        xmin: 0, xmax: P.T, ymin: lo - 0.05 * (hi - lo), ymax: hi + 0.05 * (hi - lo), xlabel: "t",
+        lines: [{ x: tm, y: yb, color: COL.B }, { x: tm, y: yg, color: COL.G }, { x: tm, y: yo, color: COL.O }, { x: [0, P.T], y: [P.m, P.m], color: COL.O, dash: [6, 4], w: 1 }]
+      });
+      // standard deviation over time
+      var dots = [], lines = [], allv = [];
+      ["B", "G", "O"].forEach(function (q) {
+        var xs = [], ys = [];
+        for (var r = 1; r < tm.length; r += Math.max(1, Math.floor(tm.length / 40))) { xs.push(tm[r]); ys.push(Math.sqrt(meanVar(st[q], M, r)[1])); }
+        var th = tf.slice(1).map(function (t) { return Math.sqrt(TH[q].vr(t)); });
+        dots.push({ x: xs, y: ys, color: COL[q] }); lines.push({ x: tf.slice(1), y: th, color: COL[q] });
+        allv = allv.concat(ys, th);
+      });
+      allv = allv.filter(function (v) { return v > 0; });
+      plot("pSd", {
+        xmin: 0, xmax: P.T, logy: true, xlabel: "t", lines: lines, dots: dots,
+        ymin: Math.pow(10, Math.floor(Math.log10(Math.min.apply(null, allv)))), ymax: Math.pow(10, Math.ceil(Math.log10(Math.max.apply(null, allv))))
+      });
+      // moments at T
+      var html = "<tr><th>at T = " + P.T + "</th><th>mean</th><th>theory</th><th>variance</th><th>theory</th><th>skewness</th><th>theory</th></tr>";
+      var label = { B: "Brownian motion", G: "GBM", O: "OU" }, MOM = {};
+      ["B", "G", "O"].forEach(function (q) {
+        var mo = moments(st[q].term); MOM[q] = mo;
+        html += "<tr><td>" + label[q] + "</td><td>" + f4(mo.mean) + "</td><td>" + f4(TH[q].mean(P.T)) + "</td><td>" + f4(mo.vr) + "</td><td>" + f4(TH[q].vr(P.T)) +
+          "</td><td>" + mo.skew.toFixed(3) + "</td><td>" + TH[q].skew(P.T).toFixed(3) + "</td></tr>";
+      });
+      html += "<tr><td>OU stationary law</td><td></td><td>" + f4(P.m) + "</td><td></td><td>" + f4(P.sig * P.sig / (2 * P.th)) + "</td><td></td><td>0</td></tr>";
+      byId("momTable").innerHTML = html;
+      var medG = quantile(st.G.term, 0.5);
+      byId("momText").innerHTML = "The simulated means and variances follow the formulas. The variance of Brownian motion grows linearly, " +
+        "the one of GBM exponentially (Fig. 5 shows its standard deviation as an almost straight line on the log scale for large t), " +
+        "while the one of OU stops at &sigma;&sup2;/(2&theta;) = " + f4(P.sig * P.sig / (2 * P.th)) + " after a time of order 1/&theta;. " +
+        "For GBM the sample median of S<sub>T</sub> is " + f4(medG) + " (theory " + f4(TH.G.q(P.T, 0)) + "), well below the mean: " +
+        "most paths end below the mean, which is pushed up by a few large values. For the same reason the sample variance and skewness of GBM " +
+        "are the noisiest entries of the table: they depend on rare very large paths.";
+      // terminal histograms
+      function hist(id, data, lo, hi, dens, dens2, color, lattice) {
+        var nb = 40, w = (hi - lo) / nb, i;
+        if (lattice) { // values on a grid (random walk): bins made of a whole number of grid steps, centred on the grid
+          w = lattice * Math.max(1, Math.round(w / lattice));
+          var off = (P.n % 2) * lattice / 2, c0 = lattice * Math.round((lo - P.x0 - off) / lattice) + P.x0 + off - lattice / 2; // odd n: grid shifted by half a step
+          lo = c0; nb = Math.ceil((hi - lo) / w);
+        }
+        var cnt = new Float64Array(nb), x0 = [], x1 = [], y = [];
+        for (i = 0; i < data.length; i++) { var bi = Math.floor((data[i] - lo) / w); if (bi >= 0 && bi < nb) cnt[bi]++; }
+        for (i = 0; i < nb; i++) { x0.push(lo + i * w); x1.push(lo + (i + 1) * w); y.push(cnt[i] / (data.length * w)); }
+        var xs = linspace(lo, hi, 200), lines = [{ x: xs, y: xs.map(dens), color: "#b22222", w: 1.6 }];
+        if (dens2) lines.push({ x: xs, y: xs.map(dens2), color: "#000", dash: [5, 4] });
+        var ymax = Math.max.apply(null, y.concat(lines[0].y)) * 1.08;
+        plot(id, { xmin: lo, xmax: hi, ymin: 0, ymax: ymax, bars: [{ x0: x0, x1: x1, y: y, color: color }], lines: lines });
+      }
+      function npdf(mu, v) { return function (x) { return Math.exp(-(x - mu) * (x - mu) / (2 * v)) / Math.sqrt(2 * Math.PI * v); }; }
+      var T = P.T, vb = TH.B.vr(T), vo = TH.O.vr(T), mo = TH.O.mean(T), ml = Math.log(P.x0) + (P.mu - P.sig * P.sig / 2) * T, vl = P.sig * P.sig * T;
+      hist("hB", st.B.term, P.x0 - 4 * Math.sqrt(vb), P.x0 + 4 * Math.sqrt(vb), npdf(P.x0, vb), null, "#cfc9bb", P.rw ? 2 * P.sig * Math.sqrt(S.dt) : 0);
+      var vs = P.sig * P.sig / (2 * P.th);
+      hist("hO", st.O.term, mo - 4 * Math.sqrt(vo), mo + 4 * Math.sqrt(vo), npdf(mo, vo), npdf(P.m, vs), "#e3c4c0");
+      var lnp = npdf(ml, vl);
+      hist("hG", st.G.term, 0, quantile(st.G.term, 0.995), function (x) { return x > 0 ? lnp(Math.log(x)) / x : 0; }, null, "#c4d0e3");
+      var logs = Array.prototype.map.call(st.G.term, function (v) { return Math.log(Math.max(v, 1e-300)); });
+      hist("hL", logs, ml - 4 * Math.sqrt(vl), ml + 4 * Math.sqrt(vl), lnp, null, "#c4d0e3");
+      // memory: correlation with the value at t0
+      var NL = S.NL, hs = S.lagH, t0 = S.t0, dts = [], lns = [];
+      ["B", "G", "O"].forEach(function (q) {
+        var lag = st[q].lag, a = new Float64Array(M), c = [];
+        for (var p = 0; p < M; p++) a[p] = lag[p * NL];
+        for (var j = 0; j < NL; j++) { var b = new Float64Array(M); for (var p2 = 0; p2 < M; p2++) b[p2] = lag[p2 * NL + j]; c.push(corr(a, b)); }
+        dts.push({ x: hs, y: c, color: COL[q], r: 2.5 });
+      });
+      var hf = linspace(0, hs[NL - 1], 100);
+      lns.push({ x: hf, y: hf.map(function (h) { return Math.sqrt(t0 / (t0 + h)); }), color: COL.B });
+      lns.push({ x: hf, y: hf.map(function (h) { return Math.sqrt(t0 / (t0 + h)); }), color: COL.G, dash: [6, 4] });
+      lns.push({ x: hf, y: hf.map(function (h) { return Math.exp(-P.th * h) * Math.sqrt(TH.O.vr(t0) / TH.O.vr(t0 + h)); }), color: COL.O });
+      plot("pAc", { xmin: 0, xmax: hs[NL - 1], ymin: -0.1, ymax: 1.05, lines: lns, dots: dts, xlabel: "h" });
+    }
+    byId("simBtn").onclick = simulate;
+
+    // ================= Exercise 2 =================
+    function binomPmf(n, p, K) { // P(k), k = 0..K, recursion P(k+1) = P(k) (n-k)/(k+1) p/(1-p)
+      var out = new Float64Array(K + 1);
+      out[0] = Math.exp(n * Math.log1p(-p));
+      for (var k = 0; k < K; k++) out[k + 1] = k < n ? out[k] * (n - k) / (k + 1) * p / (1 - p) : 0;
+      return out;
+    }
+    function poisPmf(l, K) { var out = new Float64Array(K + 1); out[0] = Math.exp(-l); for (var k = 0; k < K; k++) out[k + 1] = out[k] * l / (k + 1); return out; }
+    function jointPmf(n, l1, l2, K) { // P(N1 = i, N2 = j) = P(Bin(n, p1) = i) P(Bin(n - i, p2/(1-p1)) = j)
+      var p1 = l1 / n, p2 = l2 / n, b1 = binomPmf(n, p1, K), J = [];
+      for (var i = 0; i <= K; i++) J.push(i <= n ? binomPmf(n - i, p2 / (1 - p1), K).map(function (v) { return v * b1[i]; }) : new Float64Array(K + 1));
+      return J;
+    }
+    function tvDist(n, l1, l2, K) {
+      var b = binomPmf(n, l1 / n, K), q1 = poisPmf(l1, K), q2 = poisPmf(l2, K), J = jointPmf(n, l1, l2, K), m = 0, jt = 0;
+      for (var i = 0; i <= K; i++) { m += Math.abs(b[i] - q1[i]); for (var j = 0; j <= K; j++) jt += Math.abs(J[i][j] - q1[i] * q2[j]); }
+      return [m / 2, jt / 2];
+    }
+    function binomSample(rng, n, p) { // inversion, fast because n p is small
+      var u = rng.u(), k = 0, pk = Math.exp(n * Math.log1p(-p)), cdf = pk;
+      while (u > cdf && k < n) { pk *= (n - k) / (k + 1) * p / (1 - p); k++; cdf += pk; }
+      return k;
+    }
+
+    function runMultinomial() {
+      var l1 = num("l1"), l2 = num("l2"), L = l1 + l2, n = parseInt(byId("nSel").value, 10), R = Math.round(num("nSamp"));
+      var K = Math.ceil(L + 10 * Math.sqrt(L) + 25);
+      if (n <= L) { byId("mcTable").innerHTML = "<tr><td class='warn'>n must be larger than &lambda;1 + &lambda;2</td></tr>"; return; }
+      var rng = makeRng(Math.round(num("seed2"))), p1 = l1 / n, p2 = l2 / n;
+      var s1 = 0, s2 = 0, q1 = 0, q2 = 0, c12 = 0, z00 = 0, z11 = 0, freq = new Float64Array(K + 1);
+      for (var r = 0; r < R; r++) {
+        var a = binomSample(rng, n, p1), b = binomSample(rng, n - a, p2 / (1 - p1));
+        s1 += a; s2 += b; q1 += a * a; q2 += b * b; c12 += a * b;
+        if (a === 0 && b === 0) z00++;
+        if (a === 1 && b === 1) z11++;
+        if (a <= K) freq[a]++;
+      }
+      var m1 = s1 / R, m2 = s2 / R, v1 = (q1 - R * m1 * m1) / (R - 1), v2 = (q2 - R * m2 * m2) / (R - 1), cv = (c12 - R * m1 * m2) / (R - 1);
+      var rows = [
+        ["E N1", m1, l1, l1], ["Var N1", v1, l1 * (1 - p1), l1], ["E N2", m2, l2, l2], ["Var N2", v2, l2 * (1 - p2), l2],
+        ["Cov(N1, N2)", cv, -l1 * l2 / n, 0], ["Corr(N1, N2)", cv / Math.sqrt(v1 * v2), -Math.sqrt(p1 * p2 / ((1 - p1) * (1 - p2))), 0],
+        ["P(N1 = 0, N2 = 0)", z00 / R, Math.pow(1 - L / n, n), Math.exp(-L)],
+        ["P(N1 = 1, N2 = 1)", z11 / R, n * (n - 1) * p1 * p2 * Math.pow(1 - L / n, n - 2), l1 * l2 * Math.exp(-L)]
+      ];
+      var html = "<tr><th>n = " + n + ", " + R + " samples</th><th>simulated</th><th>multinomial (exact)</th><th>Poisson limit</th></tr>";
+      rows.forEach(function (r) { html += "<tr><td>" + r[0] + "</td><td>" + f4(r[1]) + "</td><td>" + f4(r[2]) + "</td><td>" + f4(r[3]) + "</td></tr>"; });
+      byId("mcTable").innerHTML = html;
+      // marginal figure
+      var b1 = binomPmf(n, p1, K), pq = poisPmf(l1, K), kmax = Math.ceil(l1 + 5 * Math.sqrt(l1) + 3), xs = [], x0 = [], x1 = [], yb = [], yp = [], ye = [];
+      for (var k = 0; k <= kmax; k++) { xs.push(k); x0.push(k - 0.35); x1.push(k + 0.35); yb.push(b1[k]); yp.push(pq[k]); ye.push(freq[k] / R); }
+      plot("pMarg", {
+        xmin: -0.6, xmax: kmax + 0.6, ymin: 0, ymax: Math.max.apply(null, yb.concat(yp, ye)) * 1.1, xlabel: "k",
+        bars: [{ x0: x0, x1: x1, y: yb }], dots: [{ x: xs.map(function (v) { return v - 0.12; }), y: yp, color: "#b22222", r: 3 }, { x: xs.map(function (v) { return v + 0.12; }), y: ye, color: "#000", r: 2 }]
+      });
+      // joint table
+      var J = jointPmf(n, l1, l2, K), Q1 = poisPmf(l1, K), Q2 = poisPmf(l2, K);
+      html = "<tr><th>i \\ j</th>";
+      for (var j = 0; j <= 3; j++) html += "<th>j = " + j + "</th>";
+      html += "</tr>";
+      for (var i = 0; i <= 3; i++) {
+        html += "<tr><th>i = " + i + "</th>";
+        for (var j2 = 0; j2 <= 3; j2++) html += "<td>" + J[i][j2].toFixed(4) + " / " + (Q1[i] * Q2[j2]).toFixed(4) + "</td>";
+        html += "</tr>";
+      }
+      byId("jointTable").innerHTML = html;
+      // total variation against n
+      var NS = [5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 100000].filter(function (v) { return v > L; }), tm = [], tj = [];
+      html = "<tr><th>n</th><th>d_TV marginal N1</th><th>n &times; d_TV</th><th>d_TV joint (N1, N2)</th><th>n &times; d_TV</th><th>Le Cam &Lambda;&sup2;/n</th></tr>";
+      NS.forEach(function (n) {
+        var d = tvDist(n, l1, l2, K); tm.push(d[0]); tj.push(d[1]);
+        html += "<tr><td>" + n + "</td><td>" + e3(d[0]) + "</td><td>" + (n * d[0]).toFixed(3) + "</td><td>" + e3(d[1]) + "</td><td>" + (n * d[1]).toFixed(3) + "</td><td>" + e3(L * L / n) + "</td></tr>";
+      });
+      byId("tvTable").innerHTML = html;
+      var all = tm.concat(tj, NS.map(function (v) { return L * L / v; })).filter(function (v) { return v > 0; });
+      plot("pTv", {
+        xmin: NS[0], xmax: NS[NS.length - 1], logx: true, logy: true, xlabel: "n",
+        ymin: Math.pow(10, Math.floor(Math.log10(Math.min.apply(null, all)))), ymax: Math.pow(10, Math.ceil(Math.log10(Math.max.apply(null, all)))),
+        lines: [{ x: NS, y: tm, color: "#1d1d1b" }, { x: NS, y: tj, color: "#8b1e1e" }, { x: NS, y: NS.map(function (v) { return L * L / v; }), color: "#555", dash: [6, 4] }],
+        dots: [{ x: NS, y: tm, color: "#1d1d1b" }, { x: NS, y: tj, color: "#8b1e1e" }]
+      });
+      var last = NS.length - 1;
+      byId("tvText").innerHTML = "Both distances go to 0, and n &times; d<sub>TV</sub> settles to a constant (" + (NS[last] * tm[last]).toFixed(3) + " for the marginal, " +
+        (NS[last] * tj[last]).toFixed(3) + " for the joint law), so the error is of order 1/n, a straight line of slope &minus;1 in Fig. 9, as Le Cam's bound predicts. " +
+        "The bound is correct but not tight: the true distance is about 10 times smaller. The joint distance is larger than the marginal one, because it also measures the dependence between N1 and N2, " +
+        "but it goes to 0 at the same rate: the covariance &minus;&lambda;1&lambda;2/n is already small for n = 100, and the joint probabilities in the table above " +
+        "factorise into the product of the Poisson marginals.";
+    }
+    byId("mnBtn").onclick = runMultinomial;
+    byId("nSel").onchange = runMultinomial;
+
+    // ================= Exercise 3 =================
+    function lnFact(k) { var s = 0; for (var i = 2; i <= k; i++) s += Math.log(i); return s; }
+    function poisTailGE(l, a) { // P(X >= a), X ~ Poisson(l)
+      if (a <= 0) return 1;
+      var s = 0, k0 = Math.ceil(a);
+      for (var k = k0; k < k0 + 400; k++) { var t = Math.exp(-l + k * Math.log(l) - lnFact(k)); s += t; if (t < 1e-20 * s) break; }
+      return s;
+    }
+    function poisCdfLE(l, b) { if (b < 0) return 0; var s = 0; for (var k = 0; k <= Math.floor(b); k++) s += Math.exp(-l + k * Math.log(l) - lnFact(k)); return s; }
+    function poisSample(rng, l) { var L = Math.exp(-l), k = 0, p = 1; do { k++; p *= rng.u(); } while (p > L); return k - 1; }
+    var HN = Math.sqrt(2 / Math.PI), LNm = Math.exp(0.5), LNs = Math.sqrt((Math.E - 1) * Math.E);
+    var DISTS = [
+      { name: "Exponential(1)", mean: 1, sd: 1, ge: function (a) { return a <= 0 ? 1 : Math.exp(-a); }, le: function (b) { return b <= 0 ? 0 : 1 - Math.exp(-b); }, sample: function (r) { return -Math.log(1 - r.u()); } },
+      { name: "Uniform(0, 2)", mean: 1, sd: Math.sqrt(1 / 3), ge: function (a) { return Math.min(1, Math.max(0, (2 - a) / 2)); }, le: function (b) { return Math.min(1, Math.max(0, b / 2)); }, sample: function (r) { return 2 * r.u(); } },
+      { name: "Half-normal |Z|", mean: HN, sd: Math.sqrt(1 - 2 / Math.PI), ge: function (a) { return a <= 0 ? 1 : 2 * normTail(a); }, le: function (b) { return b <= 0 ? 0 : 1 - 2 * normTail(b); }, sample: function (r) { return Math.abs(r.gauss()); } },
+      { name: "Poisson(4) (discrete)", mean: 4, sd: 2, ge: function (a) { return poisTailGE(4, a); }, le: function (b) { return poisCdfLE(4, b); }, sample: function (r) { return poisSample(r, 4); } },
+      { name: "Binomial(10, 0.5) (discrete)", mean: 5, sd: Math.sqrt(2.5), ge: function (a) { return binomTail(a, false); }, le: function (b) { return binomTail(b, true); }, sample: function (r) { var s = 0; for (var i = 0; i < 10; i++) if (r.u() < 0.5) s++; return s; } },
+      { name: "Lognormal(0, 1)", mean: LNm, sd: LNs, ge: function (a) { return a <= 0 ? 1 : normTail(Math.log(a)); }, le: function (b) { return b <= 0 ? 0 : Phi(Math.log(b)); }, sample: function (r) { return Math.exp(r.gauss()); } },
+      { name: "Pareto(1, 3)", mean: 1.5, sd: Math.sqrt(0.75), ge: function (a) { return a <= 1 ? 1 : Math.pow(a, -3); }, le: function (b) { return b <= 1 ? 0 : 1 - Math.pow(b, -3); }, sample: function (r) { return Math.pow(1 - r.u(), -1 / 3); } }
+    ];
+    function binomTail(x, le) { // Binomial(10, 1/2): P(X <= x) if le, else P(X >= x)
+      var s = 0, c = 1; // c = C(10, k)
+      for (var k = 0; k <= 10; k++) { if (k > 0) c = c * (11 - k) / k; if (le ? k <= x + 1e-12 : k >= x - 1e-12) s += c; }
+      return s / 1024;
+    }
+    DISTS.forEach(function (D, i) { var o = document.createElement("option"); o.value = i; o.textContent = D.name; byId("dSel").appendChild(o); });
+    function chebExact(D, k) { return D.ge(D.mean + k * D.sd) + D.le(D.mean - k * D.sd + 1e-9); } // P(X >= mu + k sd) + P(X <= mu - k sd)
+
+    var SAMPLES = null;
+    function runIneq() {
+      var c = num("cM"), k = num("kC"), rng = makeRng(Math.round(num("seed3"))), N = 100000;
+      SAMPLES = DISTS.map(function (D) { var a = new Float64Array(N); for (var i = 0; i < N; i++) a[i] = D.sample(rng); return a; });
+      var html = "<tr><th>X</th><th>E X</th><th>P(X &ge; c E X)</th><th>sample</th><th>Markov 1/c</th><th>&sigma;</th><th>P(|X &minus; &mu;| &ge; k&sigma;)</th><th>sample</th><th>Chebyshev 1/k&sup2;</th></tr>";
+      DISTS.forEach(function (D, d) {
+        var a = SAMPLES[d], hm = 0, hc = 0;
+        for (var i = 0; i < N; i++) { if (a[i] >= c * D.mean) hm++; if (Math.abs(a[i] - D.mean) >= k * D.sd) hc++; }
+        html += "<tr><td>" + D.name + "</td><td>" + f4(D.mean) + "</td><td>" + f4(D.ge(c * D.mean)) + "</td><td>" + f4(hm / N) + "</td><td>" + f4(1 / c) +
+          "</td><td>" + f4(D.sd) + "</td><td>" + f4(chebExact(D, k)) + "</td><td>" + f4(hc / N) + "</td><td>" + f4(1 / (k * k)) + "</td></tr>";
+      });
+      html += "<tr><td>N(0, 1), for reference</td><td>0</td><td>(not &ge; 0)</td><td></td><td></td><td>1</td><td>" + f4(2 * normTail(k)) + "</td><td></td><td>" + f4(1 / (k * k)) + "</td></tr>";
+      byId("ineqTable").innerHTML = html;
+      drawIneq();
+      var ratioMax = 0;
+      DISTS.forEach(function (D) { ratioMax = Math.max(ratioMax, D.ge(c * D.mean) * c); });
+      byId("ineqText").innerHTML = "All the exact values and all the sample frequencies are below the bounds, as they must be. With these values of c and k " +
+        "the largest exact tail is only " + (100 * ratioMax).toFixed(0) + " % of the Markov bound. " +
+        "The gap grows with c and k (Fig. 10, 11): the bounds decrease only like 1/c and 1/k&sup2;, the true tails much faster, exponentially for the light-tailed distributions and like a power for the Pareto law, which is the one that stays closest. The discrete distributions " +
+        "follow the same inequalities: the proof only used sums instead of integrals. Compared with the normal law, Chebyshev is very pessimistic: at k = 2 it allows 25 % against the 4.55 % of the normal, " +
+        "at k = 3 it allows 11.1 % against 0.27 %.";
+    }
+    function drawIneq() {
+      if (!SAMPLES) return;
+      var d = +byId("dSel").value, D = DISTS[d], a = SAMPLES[d], N = a.length;
+      var cs = linspace(1, 10, 91), cd = linspace(1, 10, 19);
+      var em = cd.map(function (c) { var h = 0; for (var i = 0; i < N; i++) if (a[i] >= c * D.mean) h++; return h / N; });
+      var ex = cs.map(function (c) { return D.ge(c * D.mean); });
+      plot("pMk", {
+        xmin: 1, xmax: 10, ymin: 1e-6, ymax: 1, logy: true, xlabel: "c",
+        lines: [{ x: cs, y: ex, color: "#1d1d1b" }, { x: cs, y: cs.map(function (c) { return 1 / c; }), color: "#b22222" }], dots: [{ x: cd, y: em, color: "#1a4f9c" }]
+      });
+      var ks = linspace(1, 6, 101), kd = linspace(1, 6, 21);
+      var ec = kd.map(function (k) { var h = 0; for (var i = 0; i < N; i++) if (Math.abs(a[i] - D.mean) >= k * D.sd) h++; return h / N; });
+      plot("pCh", {
+        xmin: 1, xmax: 6, ymin: 1e-6, ymax: 1, logy: true, xlabel: "k",
+        lines: [{ x: ks, y: ks.map(function (k) { return chebExact(D, k); }), color: "#1d1d1b" }, { x: ks, y: ks.map(function (k) { return 1 / (k * k); }), color: "#b22222" },
+        { x: ks, y: ks.map(function (k) { return 2 * normTail(k); }), color: "#555", dash: [5, 4] }],
+        dots: [{ x: kd, y: ec, color: "#1a4f9c" }]
+      });
+    }
+    byId("ineqBtn").onclick = runIneq;
+    byId("dSel").onchange = drawIneq;
+
+    function runLln() {
+      var rng = makeRng(2026), eps = 0.1, R = 2000;
+      var html = "<tr><th>n</th><th>simulated P(|X&#772;<sub>n</sub> &minus; 1| &ge; 0.1)</th><th>Chebyshev 1/(n &epsilon;&sup2;)</th><th>normal approximation 2(1 &minus; &Phi;(&epsilon;&radic;n))</th></tr>";
+      [10, 30, 100, 300, 1000, 3000].forEach(function (n) {
+        var hit = 0;
+        for (var r = 0; r < R; r++) { var s = 0; for (var i = 0; i < n; i++) s -= Math.log(1 - rng.u()); if (Math.abs(s / n - 1) >= eps) hit++; }
+        html += "<tr><td>" + n + "</td><td>" + f4(hit / R) + "</td><td>" + f4(Math.min(1, 1 / (n * eps * eps))) + (1 / (n * eps * eps) >= 1 ? " (trivial)" : "") +
+          "</td><td>" + f4(2 * normTail(eps * Math.sqrt(n))) + "</td></tr>";
+      });
+      byId("llnTable").innerHTML = html;
+    }
+    byId("llnBtn").onclick = runLln;
+
+    simulate(); runMultinomial(); runIneq(); runLln();
+  </script>
+</body>
+
+</html>

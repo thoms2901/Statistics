@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HW7 - Statistical independence, contingency tables and the chi-square test</title>
+  <style>
+    body {
+      margin: 0;
+      background: #fbfaf6;
+      color: #1d1d1b;
+      font: 17px/1.55 Georgia, "Times New Roman", serif;
+    }
+
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 28px 18px 80px;
+    }
+
+    header {
+      border-bottom: 2px solid #1d1d1b;
+      padding-bottom: 10px;
+      margin-bottom: 26px;
+    }
+
+    header .course {
+      font: 13px/1.4 "Courier New", monospace;
+      color: #555;
+    }
+
+    h1 {
+      font-size: 30px;
+      line-height: 1.2;
+      margin: 6px 0 8px;
+      font-weight: normal;
+    }
+
+    header .who {
+      font-size: 15px;
+      color: #444;
+    }
+
+    h2 {
+      font-size: 21px;
+      font-weight: normal;
+      margin: 42px 0 10px;
+      border-bottom: 1px solid #c9c5bb;
+      padding-bottom: 3px;
+    }
+
+    h3 {
+      font-size: 17px;
+      margin: 24px 0 6px;
+      font-style: italic;
+      font-weight: normal;
+    }
+
+    code,
+    .mono,
+    td,
+    th,
+    input,
+    select,
+    button,
+    textarea {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 14px;
+    }
+
+    code {
+      background: #efece4;
+      padding: 0 3px;
+      word-break: break-all;
+    }
+
+    a {
+      color: #1a4f9c;
+    }
+
+    table {
+      border-collapse: collapse;
+      margin: 8px 0 14px;
+    }
+
+    td,
+    th {
+      border: 1px solid #b9b4a8;
+      padding: 4px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #efece4;
+      font-weight: normal;
+    }
+
+    .controls {
+      margin: 10px 0;
+      padding: 10px 12px;
+      border: 1px dashed #a8a397;
+      background: #f4f2ec;
+    }
+
+    .controls label {
+      display: block;
+      margin: 4px 0;
+    }
+
+    .controls .inline label {
+      display: inline;
+      margin-right: 14px;
+    }
+
+    textarea,
+    input[type=text] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 4px;
+      border: 1px solid #999;
+      background: #fff;
+    }
+
+    input[type=number] {
+      width: 90px;
+    }
+
+    button {
+      padding: 3px 10px;
+      cursor: pointer;
+      background: #fff;
+      border: 1px solid #555;
+      margin-top: 4px;
+    }
+
+    button:hover {
+      background: #eee;
+    }
+
+    .warn {
+      color: #8b1e1e;
+      font-size: 14px;
+    }
+
+    .result {
+      font-family: "Courier New", monospace;
+      font-size: 14.5px;
+      border: 1px solid #ddd8cc;
+      padding: 6px 12px;
+      background: #fff;
+      margin: 10px 0;
+      word-break: break-all;
+    }
+
+    .steps {
+      border: 1px solid #ddd8cc;
+      background: #fff;
+    }
+
+    .steps .s {
+      padding: 6px 10px;
+      border-bottom: 1px dotted #ccc;
+    }
+
+    .steps .s:last-child {
+      border-bottom: 0;
+    }
+
+    .steps .lbl {
+      font-size: 14px;
+      color: #8b1e1e;
+    }
+
+    .steps .val {
+      font-family: "Courier New", monospace;
+      font-size: 13.5px;
+      word-break: break-all;
+    }
+
+    .flow {
+      font-family: "Courier New", monospace;
+      font-size: 14px;
+      line-height: 1.5;
+      background: #fff;
+      border: 1px solid #ddd8cc;
+      padding: 10px 14px;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    figure {
+      margin: 16px 0;
+    }
+
+    figcaption {
+      font-size: 14px;
+      color: #555;
+      margin-top: 4px;
+    }
+
+    canvas {
+      max-width: 100%;
+      display: block;
+      background: #fff;
+      border: 1px solid #ddd8cc;
+    }
+
+    .note {
+      font-size: 15px;
+      color: #444;
+    }
+
+    .tablewrap {
+      overflow-x: auto;
+    }
+
+    dl dt {
+      font-weight: bold;
+      margin-top: 14px;
+    }
+
+    dl dd {
+      margin: 2px 0 0 0;
+    }
+
+    footer {
+      margin-top: 60px;
+      border-top: 1px solid #c9c5bb;
+      padding-top: 8px;
+      font-size: 14px;
+      color: #555;
+    }
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 12px;
+    }
+
+    @media (max-width: 640px) {
+      .grid2 { grid-template-columns: 1fr; }
+    }
+
+    .grid2 figure { margin: 4px 0; }
+    select { padding: 2px; }
+  </style>
+
+<body>
+  <main>
+    <header>
+      <div class="course">Statistics, MSc Cybersecurity, Sapienza, a.y. 2026/27, homework 7</div>
+      <h1>Statistical independence: contingency tables and the &chi;&sup2; test</h1>
+      <div class="who">November 2026</div>
+    </header>
+
+    <p>Two categorical variables X and F are observed on the same units (an attack type and its outcome, the class
+      of a passenger and whether they survived). From the raw records I build the contingency table, the marginal
+      and conditional frequencies, and the table that would be expected if X and F were independent. Pearson's
+      &chi;&sup2; statistic measures how far the data are from it, and its p-value says if the difference can be
+      explained by chance. At the end I discuss why an association found in this way is not a proof of
+      causation.</p>
+
+    <h2>1. Independence in probability</h2>
+    <p>Two events A and B are independent if P(A &cap; B) = P(A) P(B). If P(B) &gt; 0 this is the same as
+      P(A | B) = P(A): knowing that B happened does not change the probability of A. Two discrete random variables X
+      and F are independent if this holds for all their values:</p>
+    <div class="flow">P(X = x_i, F = f_j) = P(X = x_i) P(F = f_j)      for every i, j
+
+equivalently  P(F = f_j | X = x_i) = P(F = f_j)  for every i with P(X = x_i) > 0</div>
+    <p>The second form is the useful one in practice: the distribution of F is the same in every group defined by
+      X. Two remarks:</p>
+    <ul>
+      <li><b>Independent is not the same as disjoint.</b> If A and B are disjoint with positive probabilities,
+        P(A &cap; B) = 0 &ne; P(A)P(B): knowing B tells us that A did not happen, so they are strongly dependent.</li>
+      <li><b>Independence is about the whole distribution.</b> It is stronger than zero correlation (which only
+        excludes a linear relation, see HW9), and for categorical variables, which have no order, correlation does
+        not even make sense. That is why a different tool is needed.</li>
+    </ul>
+
+    <h2>2. From the records to the contingency table</h2>
+    <p>The data are n records (x<sub>k</sub>, f<sub>k</sub>). Let x<sub>1</sub>, &hellip;, x<sub>r</sub> be the
+      distinct values of X and f<sub>1</sub>, &hellip;, f<sub>c</sub> those of F. The contingency table counts the
+      records with each pair of values:</p>
+    <div class="flow">n_ij = #{k : x_k = x_i and f_k = f_j}
+
+n_i. = sum_j n_ij  (row totals)       n_.j = sum_i n_ij  (column totals)       n = sum_ij n_ij</div>
+    <ul>
+      <li><b>joint</b> relative frequencies f<sub>ij</sub> = n<sub>ij</sub>/n, the empirical version of
+        P(X = x<sub>i</sub>, F = f<sub>j</sub>);</li>
+      <li><b>marginal</b> frequencies n<sub>i&middot;</sub>/n and n<sub>&middot;j</sub>/n, the distribution of one
+        variable ignoring the other;</li>
+      <li><b>conditional</b> frequencies f(F = f<sub>j</sub> | X = x<sub>i</sub>) = n<sub>ij</sub>/n<sub>i&middot;</sub>
+        (the "row profiles") and f(X = x<sub>i</sub> | F = f<sub>j</sub>) = n<sub>ij</sub>/n<sub>&middot;j</sub>
+        (the "column profiles").</li>
+    </ul>
+    <p><b>Statistical independence.</b> X and F are independent in the data if f<sub>ij</sub> =
+      (n<sub>i&middot;</sub>/n)(n<sub>&middot;j</sub>/n) for all i, j. Dividing by n<sub>i&middot;</sub>/n, this is
+      the same as n<sub>ij</sub>/n<sub>i&middot;</sub> = n<sub>&middot;j</sub>/n: all the row profiles are equal to
+      each other and to the marginal distribution of F. (Conversely, if all row profiles are equal to some vector
+      q<sub>j</sub>, then n<sub>&middot;j</sub> = &Sigma;<sub>i</sub> n<sub>i&middot;</sub> q<sub>j</sub> =
+      n q<sub>j</sub>, so the common profile is the marginal, and the definition holds.) The same holds for the column
+      profiles, so it does not matter which variable we condition on.</p>
+    <p>In real data this equality is never exact, because of sampling noise. The question is whether the
+      differences are larger than what chance would produce.</p>
+
+    <h2>3. Expected counts and Pearson's &chi;&sup2;</h2>
+    <p>If X and F were independent, the count expected in cell (i, j), given the row and column totals, would be</p>
+    <div class="flow">E_ij = n * (n_i. / n) * (n_.j / n) = n_i. n_.j / n</div>
+    <p>The table of the E<sub>ij</sub> has the same totals as the data, and it is the independent table closest to
+      the data. Pearson's statistic adds up the squared deviations, each one divided by the expected count:</p>
+    <div class="flow">chi2 = sum_ij (n_ij - E_ij)^2 / E_ij  =  n * ( sum_ij n_ij^2 / (n_i. n_.j)  -  1 )</div>
+    <p>The second form follows by expanding the square: &Sigma;(n &minus; E)&sup2;/E = &Sigma;n&sup2;/E &minus;
+      2&Sigma;n + &Sigma;E, and &Sigma;n = &Sigma;E = n. Dividing by E<sub>ij</sub> is what makes the terms
+      comparable: a count of 0 is a large deviation where 10 is expected, and a small one where 10000 is expected.
+      Indeed, if the count is approximately Poisson, Var n<sub>ij</sub> &asymp; E<sub>ij</sub>, so each term is
+      the square of a standardised deviation. These are the <b>Pearson residuals</b>
+      r<sub>ij</sub> = (n<sub>ij</sub> &minus; E<sub>ij</sub>)/&radic;E<sub>ij</sub>, and &chi;&sup2; =
+      &Sigma; r<sub>ij</sub>&sup2;. A residual larger than about 2 in absolute value shows where the dependence
+      is.</p>
+
+    <h3>3.1 The test</h3>
+    <p>H<sub>0</sub>: X and F are independent in the population. H<sub>1</sub>: they are associated. Under
+      H<sub>0</sub>, when the expected counts are not too small, &chi;&sup2; has approximately the chi-square
+      distribution with</p>
+    <div class="flow">df = (r - 1)(c - 1)</div>
+    <p>degrees of freedom. The degrees of freedom are the number of cells that can be chosen freely once the row
+      and column totals are fixed: after filling (r &minus; 1)(c &minus; 1) cells, the last cell of every row and
+      column is forced by the totals. For a 2&times;2 table one cell determines all the others, and there is a direct
+      way to see the distribution: one can check that &chi;&sup2; is exactly z&sup2;, where</p>
+    <div class="flow">z = (p1 - p2) / sqrt(p (1 - p) (1/n1. + 1/n2.))</div>
+    <p>is the usual statistic comparing the proportions p<sub>1</sub> = n<sub>11</sub>/n<sub>1&middot;</sub> and
+      p<sub>2</sub> = n<sub>21</sub>/n<sub>2&middot;</sub>, with p = n<sub>&middot;1</sub>/n the pooled proportion. By
+      the CLT z is approximately N(0, 1) under H<sub>0</sub>, so z&sup2; is approximately &chi;&sup2; with 1 degree of
+      freedom.</p>
+    <p>The <b>p-value</b> is P(&chi;&sup2;<sub>df</sub> &ge; observed value), the probability of a table at least as
+      far from independence as the observed one if H<sub>0</sub> were true. H<sub>0</sub> is rejected at level
+      &alpha; if p &lt; &alpha;, which is the same as &chi;&sup2; above the critical value
+      &chi;&sup2;<sub>df, 1&minus;&alpha;</sub> (5.99 for df = 2 and &alpha; = 0.05). I compute the p-value with
+      the regularised incomplete gamma function Q(df/2, &chi;&sup2;/2), by its series for small values and by
+      its continued fraction for large values, in logarithms so that p-values like 10<sup>&minus;40</sup> do not
+      underflow. The usual rule of thumb for the approximation is E<sub>ij</sub> &ge; 5 in all (or at least 80 %
+      of) the cells. When it fails, the permutation test of section 5 gives a p-value that needs no
+      approximation.</p>
+
+    <h3>3.2 How strong is the association?</h3>
+    <p>&chi;&sup2; measures the evidence against independence, not the strength of the association: if all the
+      counts are multiplied by 10 the profiles do not change, but &chi;&sup2; is multiplied by 10 (every term
+      (n &minus; E)&sup2;/E scales by 10). A measure of strength that does not depend on n is Cram&eacute;r's V:</p>
+    <div class="flow">V = sqrt( chi2 / (n (min(r, c) - 1)) )        0 <= V <= 1</div>
+    <p>V = 0 for an independent table, V = 1 when one variable determines the other.</p>
+
+    <h2>4. The computation</h2>
+    <p>The records are one per line, in the form <code>x, f</code>. The presets fill the box with the records; any
+      list of records can be pasted instead.</p>
+    <div class="controls">
+      <span class="inline">
+        <label>dataset <select id="dsSel">
+            <option value="sec" selected>synthetic security log: attack type, outcome</option>
+            <option value="tit">Titanic 1912: class, survival</option>
+            <option value="titsex">Titanic 1912: sex, survival</option>
+            <option value="ucb">UC Berkeley 1973: gender, admission (all departments)</option>
+            <option value="ucbA">UC Berkeley 1973: gender, admission (department A only)</option>
+          </select></label>
+        <label>&alpha; <select id="alpha">
+            <option>0.10</option>
+            <option selected>0.05</option>
+            <option>0.01</option>
+          </select></label>
+      </span><br>
+      <span class="inline" id="secCtl">
+        <label>records n <input id="secN" type="number" value="600" min="20" max="100000"></label>
+        <label>dependence strength s <input id="secS" type="number" value="0.3" min="0" max="1" step="0.1"></label>
+        <label>seed <input id="seed" type="number" value="7"></label>
+      </span>
+      <textarea id="rec" rows="8"></textarea>
+      <button id="runBtn">compute</button> <span class="note" id="recInfo"></span>
+    </div>
+    <p class="note">The synthetic log: each record gets an attack type with probabilities 0.4 (phishing), 0.25
+      (malware), 0.2 (brute force), 0.15 (DDoS). The outcome is drawn from the mixture
+      (1 &minus; s)&middot;q + s&middot;q<sub>type</sub>, where q = (0.6, 0.3, 0.1) is a common distribution over
+      (blocked, detected, breached) and q<sub>type</sub> is specific to the attack type. With s = 0 X and F are
+      independent, and s measures the dependence.</p>
+
+    <h3>4.1 Joint and marginal frequencies</h3>
+    <div class="tablewrap">
+      <table id="tJoint"></table>
+    </div>
+    <h3>4.2 Conditional frequencies</h3>
+    <p>Row profiles f(F | X), each row sums to 100 %; the last row is the marginal of F:</p>
+    <div class="tablewrap">
+      <table id="tRow"></table>
+    </div>
+    <p>Column profiles f(X | F), each column sums to 100 %; the last column is the marginal of X:</p>
+    <div class="tablewrap">
+      <table id="tCol"></table>
+    </div>
+    <figure><canvas id="pProf" width="740" height="200"></canvas>
+      <figcaption>Fig. 1. Row profiles as stacked bars, one bar per value of X, and the marginal of F (last bar).
+        Under independence all the bars would look the same.</figcaption>
+    </figure>
+    <h3>4.3 Expected counts and residuals</h3>
+    <p>Each cell: observed n<sub>ij</sub> / expected E<sub>ij</sub> / Pearson residual r<sub>ij</sub>. Residuals
+      with |r| &gt; 2 are in red.</p>
+    <div class="tablewrap">
+      <table id="tExp"></table>
+    </div>
+    <h3>4.4 Result of the test</h3>
+    <div class="result" id="res"></div>
+    <figure><canvas id="pChi" width="740" height="200"></canvas>
+      <figcaption>Fig. 2. Density of &chi;&sup2; with df degrees of freedom, the rejection region beyond the critical
+        value (shaded) and the observed value (red line, drawn at the right border if it is outside the
+        plot).</figcaption>
+    </figure>
+
+    <h2>5. Checks by simulation</h2>
+    <h3>5.1 The distribution of &chi;&sup2; under independence</h3>
+    <p>I generate 2000 synthetic logs with s = 0 (X and F independent) and compute &chi;&sup2; for each. If the
+      theory is right, the histogram follows the &chi;&sup2; density with (4 &minus; 1)(3 &minus; 1) = 6 degrees of
+      freedom and about 5 % of the logs are rejected at &alpha; = 0.05.</p>
+    <div class="controls"><span class="inline"><label>records per log <select id="nullN">
+            <option>20</option>
+            <option>50</option>
+            <option selected>300</option>
+            <option>2000</option>
+          </select></label></span> <button id="nullBtn">simulate</button></div>
+    <figure><canvas id="pNull" width="740" height="200"></canvas>
+      <figcaption>Fig. 3. Histogram of &chi;&sup2; over 2000 independent logs, and the &chi;&sup2;<sub>6</sub> density
+        (red).</figcaption>
+    </figure>
+    <div class="result" id="nullRes"></div>
+    <p>With 300 records the histogram is on top of the density and the rejection rate is close to &alpha;: when
+      H<sub>0</sub> is true, the test makes a wrong rejection in a fraction &alpha; of the cases, as it should
+      (mean 5.95 and variance 11.3, against 6 and 12). With 20 records most expected counts are below 5 (the
+      smallest cell, DDoS and breached, has E = 20 &middot; 0.15 &middot; 0.1 = 0.3), &chi;&sup2; takes only a few
+      distinct values and the histogram becomes irregular: the mean is still close to 6, but the variance drops to
+      about 10.7. In this example the rejection rate stays close to 5 %, so the test is quite robust, but nothing
+      guarantees it in general; for small tables the permutation test below is the safe choice.</p>
+
+    <h3>5.2 Permutation test</h3>
+    <p>Another way to get the distribution under H<sub>0</sub>, without the &chi;&sup2; approximation: shuffle the F
+      column randomly. This keeps both marginals and destroys any link between X and F. Repeating it 2000 times
+      gives 2000 values of &chi;&sup2; under independence, and the fraction that is at least as large as the
+      observed one is the permutation p-value.</p>
+    <div class="controls"><button id="permBtn">run on the current data</button></div>
+    <figure><canvas id="pPerm" width="740" height="200"></canvas>
+      <figcaption>Fig. 4. &chi;&sup2; of 2000 permutations of the current data (bars), &chi;&sup2;<sub>df</sub>
+        density (black), observed value (red line).</figcaption>
+    </figure>
+    <div class="result" id="permRes"></div>
+
+    <h3>5.3 Power: when is a dependence detected?</h3>
+    <p>Fraction of rejections at &alpha; = 0.05 over 500 synthetic logs, for some values of the dependence
+      strength s and of the number of records:</p>
+    <div class="controls"><button id="powBtn">simulate</button></div>
+    <div class="tablewrap">
+      <table id="tPow"></table>
+    </div>
+    <p>For s = 0 the rate stays near 0.05 for every n (these are the false alarms). For s &gt; 0 it grows with n:
+      a weak dependence is invisible with 50 records and certain with 2000. Not rejecting H<sub>0</sub> therefore
+      does not prove independence: it can just mean that there are too few data.</p>
+
+    <h3>5.4 &chi;&sup2; grows with n, V does not</h3>
+    <p>The current table with all counts multiplied by a factor (the profiles do not change):</p>
+    <div class="tablewrap">
+      <table id="tScale"></table>
+    </div>
+    <p>A tiny association becomes "significant" with enough data. With very large data sets (logs with millions of
+      events) almost every pair of variables is significantly dependent, and V, or simply the profiles, say whether
+      the dependence matters.</p>
+
+    <h2>6. Association is not causation</h2>
+    <p>The &chi;&sup2; test is symmetric in X and F, and it only says that the profiles differ. A significant result
+      can have several explanations:</p>
+    <ul>
+      <li>X causes F, or F causes X (the test cannot tell the direction);</li>
+      <li>a third variable Z (a <b>confounder</b>) influences both;</li>
+      <li>the way the data were collected (selection bias);</li>
+      <li>chance: at &alpha; = 0.05, one test in 20 on independent variables is significant.</li>
+    </ul>
+    <h3>6.1 Simpson's paradox: Berkeley 1973</h3>
+    <p>The graduate admissions of the University of California, Berkeley, in 1973 (six largest departments) are the
+      classic example. Aggregated over the departments, men were admitted much more often than women:</p>
+    <div class="tablewrap">
+      <table id="tUcb"></table>
+    </div>
+    <p id="ucbText"></p>
+    <p>The explanation is a confounder, the department. Women applied mostly to the departments with low admission
+      rates (C to F, where both men and women were mostly rejected), men mostly to A and B, where admission was easy.
+      So gender is associated with department, department with admission, and this creates an association between
+      gender and admission in the aggregated table, even though inside the departments there is almost none. The
+      aggregated table answers the question "were women admitted less?" (yes), but not "did the departments
+      discriminate against women?" (no). Which table is the right one depends on the question, and only knowledge
+      of how the data were generated, not the test, can say it.</p>
+    <h3>6.2 In security data</h3>
+    <p>The same problem appears in logs. Suppose that the hosts that raise many port-scan alerts are also the ones that
+      crash more often. The two variables are associated, but the scans need not cause the crashes: old,
+      unpatched, publicly exposed servers are both scanned more and crash more. The exposure is the confounder.
+      Fixing the scans would not fix the crashes. To find causes one needs either a controlled experiment (assign
+      the treatment at random, so that it cannot be associated with any confounder), or to measure the possible
+      confounders and test the association inside each of their groups, as for Berkeley.</p>
+
+    <h2>7. Conclusion</h2>
+    <p>Independence of two categorical variables means that the conditional distribution of one is the same in all
+      the groups of the other. In data this is checked by comparing the observed table with the expected one
+      E<sub>ij</sub> = n<sub>i&middot;</sub>n<sub>&middot;j</sub>/n. Pearson's &chi;&sup2; summarises the
+      difference and, under independence, follows the &chi;&sup2; law with (r &minus; 1)(c &minus; 1) degrees of
+      freedom, as the simulations confirm. The p-value measures the evidence, V the strength, the residuals show
+      where the dependence is, and none of them says anything about causes.</p>
+
+    <footer>The code is plain JavaScript inside this page. Random numbers: mulberry32 generator with the given seed.
+      Data: Titanic and UC Berkeley 1973 admissions as in the R datasets <code>Titanic</code> and
+      <code>UCBAdmissions</code>.</footer>
+  </main>
+
+  <script>
+    function byId(id) { return document.getElementById(id); }
+    function num(id) { return parseFloat(byId(id).value); }
+    function e3(v) { return v === 0 ? "0" : v.toExponential(2); }
+    function f4(v) { return Math.abs(v) >= 1e4 || (v !== 0 && Math.abs(v) < 1e-3) ? v.toExponential(3) : v.toFixed(4); }
+
+    // ---------- random numbers: mulberry32 with a seed, normal by Box-Muller ----------
+    function makeRng(seed) {
+      var a = seed >>> 0, spare = null;
+      function u() {
+        a = (a + 0x6D2B79F5) >>> 0;
+        var t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      }
+      function gauss() {
+        if (spare !== null) { var s = spare; spare = null; return s; }
+        var u1 = 1 - u(), u2 = u(), r = Math.sqrt(-2 * Math.log(u1));
+        spare = r * Math.sin(2 * Math.PI * u2);
+        return r * Math.cos(2 * Math.PI * u2);
+      }
+      return { u: u, gauss: gauss };
+    }
+
+    // ---------- normal CDF from HW6: power series for |x| < 3, continued fraction for the tails ----------
+    var SQ2PI = Math.sqrt(2 * Math.PI);
+    function phi(t) { return Math.exp(-t * t / 2) / SQ2PI; }
+    function cdfSeries(x) {
+      var z = x / Math.SQRT2, term = z, s = z;
+      for (var n = 1; n < 200; n++) {
+        term *= -z * z / n;
+        var add = term / (2 * n + 1);
+        s += add;
+        if (Math.abs(add) <= 1e-17 * Math.abs(s)) break;
+      }
+      return 0.5 + s / Math.sqrt(Math.PI);
+    }
+    function upperTail(x) { var d = x; for (var k = 80; k >= 1; k--) d = x + k / d; return phi(x) / d; }
+    function Phi(x) { if (Math.abs(x) < 3) return cdfSeries(x); return x > 0 ? 1 - upperTail(x) : upperTail(-x); }
+    function normTail(x) { return x >= 3 ? upperTail(x) : 1 - Phi(x); } // P(Z >= x)
+
+    // ---------- a small chart: lines, bands, bars and dots, linear or log axes ----------
+    function niceStep(r, n) {
+      var s = Math.pow(10, Math.floor(Math.log10(r / n))), f = r / n / s;
+      return s * (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10);
+    }
+    function lab(v) { var s = String(Number(v.toPrecision(4))); return s === "-0" ? "0" : s; }
+    function plot(id, o) {
+      var c = byId(id), g = c.getContext("2d"), W = c.width, H = c.height, L = 48, R = 12, B = 28, T = 10;
+      g.clearRect(0, 0, W, H); g.font = "11px Courier New"; g.lineWidth = 1; g.setLineDash([]);
+      var tx = o.logx ? Math.log10 : function (v) { return v; };
+      var ty = o.logy ? Math.log10 : function (v) { return v; };
+      var x0 = tx(o.xmin), x1 = tx(o.xmax), y0 = ty(o.ymin), y1 = ty(o.ymax);
+      function X(v) { return L + (tx(v) - x0) / (x1 - x0) * (W - L - R); }
+      function Y(v) { return H - B - (ty(v) - y0) / (y1 - y0) * (H - B - T); }
+      function ok(v) { return isFinite(v) && (!o.logy || v > 0); }
+      function hline(y) { g.strokeStyle = "#eee"; g.beginPath(); g.moveTo(L + 1, y); g.lineTo(W - R, y); g.stroke(); }
+      g.fillStyle = "#555";
+      if (o.logy) {
+        for (var e = Math.ceil(y0); e <= y1 + 1e-9; e++) { hline(Y(Math.pow(10, e))); g.fillText("1e" + e, 4, Y(Math.pow(10, e)) + 4); }
+      } else {
+        var st = niceStep(o.ymax - o.ymin, 5);
+        for (var iy = Math.ceil(o.ymin / st - 1e-9); iy * st <= o.ymax + st * 1e-6; iy++) { var v = iy * st; hline(Y(v)); g.fillText(lab(v), 4, Y(v) + 4); }
+      }
+      if (o.logx) {
+        for (var e2 = Math.ceil(x0); e2 <= x1 + 1e-9; e2++) { var s = lab(Math.pow(10, e2)); g.fillText(s, X(Math.pow(10, e2)) - 3 * s.length, H - B + 14); }
+      } else {
+        var sx = niceStep(o.xmax - o.xmin, 8);
+        for (var ix = Math.ceil(o.xmin / sx - 1e-9); ix * sx <= o.xmax + sx * 1e-6; ix++) { var w = ix * sx, s2 = lab(w); g.fillText(s2, X(w) - 3 * s2.length, H - B + 14); }
+      }
+      if (o.xlabel) g.fillText(o.xlabel, W - R - 7 * o.xlabel.length, H - 3);
+      g.strokeStyle = "#999"; g.beginPath(); g.moveTo(L, T); g.lineTo(L, H - B); g.lineTo(W - R, H - B); g.stroke();
+      g.save(); g.beginPath(); g.rect(L, T, W - L - R, H - B - T); g.clip();
+      (o.bars || []).forEach(function (b) {
+        g.fillStyle = b.color || "#cfc9bb";
+        for (var i = 0; i < b.y.length; i++) if (ok(b.y[i])) g.fillRect(X(b.x0[i]), Y(b.y[i]), X(b.x1[i]) - X(b.x0[i]) - 1, H - B - Y(b.y[i]));
+      });
+      (o.bands || []).forEach(function (b) {
+        g.strokeStyle = b.color; g.setLineDash([2, 3]);
+        [b.lo, b.hi].forEach(function (ys) { drawLine(b.x, ys); });
+        g.setLineDash([]);
+      });
+      function drawLine(xs, ys) {
+        g.beginPath(); var on = false;
+        for (var i = 0; i < xs.length; i++) {
+          if (!ok(ys[i])) { on = false; continue; }
+          if (!on) { g.moveTo(X(xs[i]), Y(ys[i])); on = true; } else g.lineTo(X(xs[i]), Y(ys[i]));
+        }
+        g.stroke();
+      }
+      (o.lines || []).forEach(function (l) {
+        g.strokeStyle = l.color; g.lineWidth = l.w || 1.4; g.setLineDash(l.dash || []);
+        drawLine(l.x, l.y); g.lineWidth = 1; g.setLineDash([]);
+      });
+      (o.dots || []).forEach(function (d) {
+        g.fillStyle = d.color; var r = d.r || 2;
+        for (var i = 0; i < d.x.length; i++) if (ok(d.y[i])) g.fillRect(X(d.x[i]) - r, Y(d.y[i]) - r, 2 * r, 2 * r);
+      });
+      g.restore();
+    }
+    function linspace(a, b, k) { var r = []; for (var i = 0; i < k; i++) r.push(a + (b - a) * i / (k - 1)); return r; }
+
+    function cat(rng, p) { var u = rng.u(), s = 0; for (var i = 0; i < p.length - 1; i++) { s += p[i]; if (u < s) return i; } return p.length - 1; }
+    function pct(v) { return (100 * v).toFixed(1) + " %"; }
+
+    // ---------- gamma function and chi-square tail ----------
+    var LC = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059,
+      12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+    function lgamma(z) { // Lanczos approximation, g = 7
+      if (z < 0.5) return Math.log(Math.PI / Math.abs(Math.sin(Math.PI * z))) - lgamma(1 - z);
+      z -= 1;
+      var x = LC[0];
+      for (var i = 1; i < 9; i++) x += LC[i] / (z + i);
+      var t = z + 7.5;
+      return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+    }
+    function logQ(a, x) { // log of the upper regularised incomplete gamma function Q(a, x)
+      if (x <= 0) return 0;
+      if (x < a + 1) { // series for P(a, x), then Q = 1 - P
+        var ap = a, sum = 1 / a, del = sum;
+        for (var n = 0; n < 2000; n++) { ap++; del *= x / ap; sum += del; if (Math.abs(del) < Math.abs(sum) * 1e-16) break; }
+        var P = sum * Math.exp(-x + a * Math.log(x) - lgamma(a));
+        return Math.log1p(-Math.min(P, 1));
+      }
+      var b = x + 1 - a, c = 1e300, d = 1 / b, h = d; // continued fraction for Q (modified Lentz)
+      for (var i = 1; i < 2000; i++) {
+        var an = -i * (i - a); b += 2;
+        d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300;
+        c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300;
+        d = 1 / d; var dl = d * c; h *= dl;
+        if (Math.abs(dl - 1) < 1e-16) break;
+      }
+      return -x + a * Math.log(x) - lgamma(a) + Math.log(h);
+    }
+    function chiLogP(x, df) { return logQ(df / 2, x / 2); }
+    function chiPdf(x, k) { return x <= 0 ? (k === 2 ? 0.5 : 0) : Math.exp((k / 2 - 1) * Math.log(x) - x / 2 - (k / 2) * Math.LN2 - lgamma(k / 2)); }
+    function chiCrit(df, alpha) { // bisection on the tail probability
+      var lo = 0, hi = df + 60 * Math.sqrt(df) + 60, la = Math.log(alpha);
+      for (var i = 0; i < 100; i++) { var m = (lo + hi) / 2; if (chiLogP(m, df) > la) lo = m; else hi = m; }
+      return (lo + hi) / 2;
+    }
+    function fmtP(lq) {
+      var p = Math.exp(lq);
+      if (p >= 1e-4) return p.toFixed(4);
+      var l10 = lq / Math.LN10, e = Math.floor(l10);
+      return Math.pow(10, l10 - e).toFixed(2) + "e" + e;
+    }
+
+    // ---------- statistics of a table of counts ----------
+    function chiStats(N) {
+      var r = N.length, c = N[0].length, rt = [], ct = [], n = 0, i, j;
+      for (i = 0; i < r; i++) { rt.push(0); for (j = 0; j < c; j++) rt[i] += N[i][j]; }
+      for (j = 0; j < c; j++) { ct.push(0); for (i = 0; i < r; i++) ct[j] += N[i][j]; }
+      rt.forEach(function (v) { n += v; });
+      var chi = 0, E = [], minE = Infinity, small = 0, cells = 0;
+      for (i = 0; i < r; i++) {
+        E.push([]);
+        for (j = 0; j < c; j++) {
+          var e = rt[i] * ct[j] / n; E[i].push(e);
+          if (rt[i] > 0 && ct[j] > 0) { chi += (N[i][j] - e) * (N[i][j] - e) / e; cells++; minE = Math.min(minE, e); if (e < 5) small++; }
+        }
+      }
+      var rr = rt.filter(function (v) { return v > 0; }).length, cc = ct.filter(function (v) { return v > 0; }).length;
+      var df = (rr - 1) * (cc - 1), k = Math.min(rr, cc) - 1;
+      return { n: n, rt: rt, ct: ct, E: E, chi: chi, df: df, V: k > 0 ? Math.sqrt(chi / (n * k)) : 0, lp: df > 0 ? chiLogP(chi, df) : 0, minE: minE, small: small, cells: cells };
+    }
+
+    // ---------- data ----------
+    var SEC = { xs: ["phishing", "malware", "brute force", "DDoS"], fs: ["blocked", "detected", "breached"], px: [0.4, 0.25, 0.2, 0.15], q: [0.6, 0.3, 0.1],
+      qt: [[0.35, 0.35, 0.3], [0.45, 0.45, 0.1], [0.92, 0.06, 0.02], [0.75, 0.22, 0.03]] };
+    function secCounts(rng, n, s) {
+      var N = SEC.xs.map(function () { return [0, 0, 0]; }), mix = SEC.qt.map(function (qt) { return qt.map(function (v, j) { return (1 - s) * SEC.q[j] + s * v; }); });
+      for (var k = 0; k < n; k++) { var i = cat(rng, SEC.px); N[i][cat(rng, mix[i])]++; }
+      return N;
+    }
+    var TIT = { xs: ["1st", "2nd", "3rd", "crew"], fs: ["survived", "died"], N: [[203, 122], [118, 167], [178, 528], [212, 673]] };
+    var TITSEX = { xs: ["male", "female"], fs: ["survived", "died"], N: [[367, 1364], [344, 126]] };
+    var UCB = { depts: ["A", "B", "C", "D", "E", "F"], // [men admitted, men rejected, women admitted, women rejected]
+      d: [[512, 313, 89, 19], [353, 207, 17, 8], [120, 205, 202, 391], [138, 279, 131, 244], [53, 138, 94, 299], [22, 351, 24, 317]] };
+    function ucbTable(rows) { var m = [0, 0], w = [0, 0]; rows.forEach(function (d) { m[0] += d[0]; m[1] += d[1]; w[0] += d[2]; w[1] += d[3]; }); return [m, w]; }
+
+    function countsToRecords(xs, fs, N) {
+      var out = [];
+      for (var i = 0; i < xs.length; i++) for (var j = 0; j < fs.length; j++) for (var k = 0; k < N[i][j]; k++) out.push(xs[i] + ", " + fs[j]);
+      return out;
+    }
+    function shuffleInPlace(rng, a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rng.u() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+    function fillRecords() {
+      var ds = byId("dsSel").value, recs;
+      ORDER = ds === "sec" ? [SEC.xs, SEC.fs] : ds === "tit" ? [TIT.xs, TIT.fs] : ds === "titsex" ? [TITSEX.xs, TITSEX.fs] : [["men", "women"], ["admitted", "rejected"]];
+      byId("secCtl").style.display = ds === "sec" ? "" : "none";
+      if (ds === "sec") {
+        var rng = makeRng(Math.round(num("seed"))), n = Math.round(num("secN")), s = num("secS");
+        var mix = SEC.qt.map(function (qt) { return qt.map(function (v, j) { return (1 - s) * SEC.q[j] + s * v; }); });
+        recs = [];
+        for (var k = 0; k < n; k++) { var i = cat(rng, SEC.px); recs.push(SEC.xs[i] + ", " + SEC.fs[cat(rng, mix[i])]); }
+      } else if (ds === "tit") recs = countsToRecords(TIT.xs, TIT.fs, TIT.N);
+      else if (ds === "titsex") recs = countsToRecords(TITSEX.xs, TITSEX.fs, TITSEX.N);
+      else if (ds === "ucb") recs = countsToRecords(["men", "women"], ["admitted", "rejected"], ucbTable(UCB.d));
+      else recs = countsToRecords(["men", "women"], ["admitted", "rejected"], ucbTable([UCB.d[0]]));
+      if (ds !== "sec") shuffleInPlace(makeRng(1), recs); // raw records come in no particular order
+      byId("rec").value = recs.join("\n");
+      run();
+    }
+
+    // ---------- parsing the records and building the table ----------
+    var CUR = null, ORDER = null;
+    function byOrder(labels, order) { // known order of the labels of a preset, otherwise order of appearance
+      return order && labels.every(function (l) { return order.indexOf(l) >= 0; }) ? order.filter(function (l) { return labels.indexOf(l) >= 0; }) : labels;
+    }
+    function parse(text) {
+      var xs = [], fs = [], xi = [], fi = [], bad = 0;
+      text.split(/\r?\n/).forEach(function (line) {
+        line = line.trim();
+        if (!line || line[0] === "#") return;
+        var p = line.split(/\s*[,;\t]\s*/);
+        if (p.length < 2 || !p[0] || !p[1]) { bad++; return; }
+        var a = xs.indexOf(p[0]), b = fs.indexOf(p[1]);
+        if (a < 0) { xs.push(p[0]); a = xs.length - 1; }
+        if (b < 0) { fs.push(p[1]); b = fs.length - 1; }
+        xi.push(a); fi.push(b);
+      });
+      var xs2 = byOrder(xs, ORDER && ORDER[0]), fs2 = byOrder(fs, ORDER && ORDER[1]);
+      xi = xi.map(function (a) { return xs2.indexOf(xs[a]); }); fi = fi.map(function (b) { return fs2.indexOf(fs[b]); });
+      xs = xs2; fs = fs2;
+      var N = xs.map(function () { return fs.map(function () { return 0; }); });
+      for (var k = 0; k < xi.length; k++) N[xi[k]][fi[k]]++;
+      return { xs: xs, fs: fs, xi: xi, fi: fi, N: N, bad: bad };
+    }
+
+    var PAL = ["#1a4f9c", "#c9a227", "#8b1e1e", "#2e7d32", "#6a4c93", "#777", "#d2691e", "#20b2aa"];
+    function run() {
+      var D = parse(byId("rec").value);
+      byId("recInfo").textContent = D.xi.length + " records read" + (D.bad ? ", " + D.bad + " lines ignored" : "");
+      if (D.xs.length < 2 || D.fs.length < 2) { byId("res").innerHTML = "<span class='warn'>at least two values of X and two of F are needed</span>"; return; }
+      var S = chiStats(D.N), alpha = parseFloat(byId("alpha").value), r = D.xs.length, c = D.fs.length, i, j, h;
+      CUR = { D: D, S: S, alpha: alpha };
+      // joint and marginal
+      h = "<tr><th>X \\ F</th>" + D.fs.map(function (f) { return "<th>" + f + "</th>"; }).join("") + "<th>total n<sub>i&middot;</sub></th></tr>";
+      for (i = 0; i < r; i++) {
+        h += "<tr><th>" + D.xs[i] + "</th>";
+        for (j = 0; j < c; j++) h += "<td>" + D.N[i][j] + " (" + pct(D.N[i][j] / S.n) + ")</td>";
+        h += "<td>" + S.rt[i] + " (" + pct(S.rt[i] / S.n) + ")</td></tr>";
+      }
+      h += "<tr><th>total n<sub>&middot;j</sub></th>" + S.ct.map(function (v) { return "<td>" + v + " (" + pct(v / S.n) + ")</td>"; }).join("") + "<td>" + S.n + "</td></tr>";
+      byId("tJoint").innerHTML = h;
+      // row profiles
+      h = "<tr><th>f(F | X)</th>" + D.fs.map(function (f) { return "<th>" + f + "</th>"; }).join("") + "</tr>";
+      for (i = 0; i < r; i++) { h += "<tr><th>" + D.xs[i] + "</th>"; for (j = 0; j < c; j++) h += "<td>" + pct(D.N[i][j] / S.rt[i]) + "</td>"; h += "</tr>"; }
+      h += "<tr><th>marginal of F</th>" + S.ct.map(function (v) { return "<td>" + pct(v / S.n) + "</td>"; }).join("") + "</tr>";
+      byId("tRow").innerHTML = h;
+      // column profiles
+      h = "<tr><th>f(X | F)</th>" + D.fs.map(function (f) { return "<th>" + f + "</th>"; }).join("") + "<th>marginal of X</th></tr>";
+      for (i = 0; i < r; i++) { h += "<tr><th>" + D.xs[i] + "</th>"; for (j = 0; j < c; j++) h += "<td>" + pct(D.N[i][j] / S.ct[j]) + "</td>"; h += "<td>" + pct(S.rt[i] / S.n) + "</td></tr>"; }
+      byId("tCol").innerHTML = h;
+      // expected and residuals
+      h = "<tr><th>X \\ F</th>" + D.fs.map(function (f) { return "<th>" + f + "</th>"; }).join("") + "</tr>";
+      for (i = 0; i < r; i++) {
+        h += "<tr><th>" + D.xs[i] + "</th>";
+        for (j = 0; j < c; j++) {
+          var e = S.E[i][j], res = (D.N[i][j] - e) / Math.sqrt(e);
+          h += "<td>" + D.N[i][j] + " / " + e.toFixed(1) + " / " + (Math.abs(res) > 2 ? "<span class='warn'>" + res.toFixed(2) + "</span>" : res.toFixed(2)) + "</td>";
+        }
+        h += "</tr>";
+      }
+      byId("tExp").innerHTML = h;
+      var crit = chiCrit(S.df, alpha), rej = S.chi > crit;
+      byId("res").innerHTML = "n = " + S.n + ", table " + r + " &times; " + c + ", df = " + S.df + "<br>&chi;&sup2; = " + S.chi.toFixed(3) +
+        ", critical value (&alpha; = " + alpha + ") = " + crit.toFixed(3) + ", p-value = " + fmtP(S.lp) +
+        "<br>decision: " + (rej ? "<b>reject H<sub>0</sub></b>, X and F are associated" : "do not reject H<sub>0</sub>, the data are compatible with independence") +
+        "<br>Cram&eacute;r's V = " + S.V.toFixed(3) + ", smallest expected count = " + S.minE.toFixed(2) + ", cells with E &lt; 5: " + S.small + " of " + S.cells;
+      drawProfiles(D, S);
+      drawChi("pChi", S.df, crit, S.chi);
+      scaleTable();
+    }
+
+    function drawProfiles(D, S) {
+      var cv = byId("pProf"), g = cv.getContext("2d"), W = cv.width, H = cv.height, L = 40, T = 10, B = 40, nb = D.xs.length + 1;
+      g.clearRect(0, 0, W, H); g.font = "11px Courier New";
+      var bw = Math.min(90, (W - L - 140) / nb * 0.7), gap = (W - L - 140 - nb * bw) / nb;
+      for (var b = 0; b < nb; b++) {
+        var x = L + gap / 2 + b * (bw + gap), y = H - B, tot = b < D.xs.length ? S.rt[b] : S.n;
+        for (var j = 0; j < D.fs.length; j++) {
+          var v = (b < D.xs.length ? D.N[b][j] : S.ct[j]) / tot, hh = v * (H - B - T);
+          g.fillStyle = PAL[j % PAL.length]; g.fillRect(x, y - hh, bw, hh); y -= hh;
+        }
+        g.fillStyle = "#333"; var lab = b < D.xs.length ? D.xs[b] : "marginal";
+        g.fillText(lab.slice(0, 14), x + bw / 2 - 3.3 * Math.min(14, lab.length), H - B + 14);
+      }
+      g.fillStyle = "#555"; [0, 0.5, 1].forEach(function (v) { g.fillText((100 * v) + "%", 2, H - B - v * (H - B - T) + 4); });
+      D.fs.forEach(function (f, j) { g.fillStyle = PAL[j % PAL.length]; g.fillRect(W - 130, T + 4 + 15 * j, 12, 10); g.fillStyle = "#333"; g.fillText(f.slice(0, 14), W - 112, T + 13 + 15 * j); });
+    }
+
+    function drawChi(id, df, crit, obs, hist) {
+      var xmax = Math.max(crit * 1.8, df + 4 * Math.sqrt(2 * df), 8), xs = linspace(0.001, xmax, 300);
+      var dens = xs.map(function (x) { return chiPdf(x, df); }), ymax = Math.max.apply(null, dens.filter(isFinite).map(function (v) { return Math.min(v, 1); }));
+      var bars = [], sh = { x0: [], x1: [], y: [], color: "rgba(139,30,30,0.18)" };
+      xs.forEach(function (x, i) { if (x >= crit && i < xs.length - 1) { sh.x0.push(x); sh.x1.push(xs[i + 1] + 0.01); sh.y.push(dens[i]); } });
+      if (hist) { bars.push(hist.bars); ymax = Math.max(ymax, hist.ymax); }
+      bars.push(sh);
+      var ox = Math.min(obs, xmax * 0.995);
+      plot(id, {
+        xmin: 0, xmax: xmax, ymin: 0, ymax: ymax * 1.1, xlabel: "chi2", bars: bars,
+        lines: [{ x: xs, y: dens, color: hist ? hist.lineColor : "#1d1d1b" }, { x: [ox, ox], y: [0, ymax * 1.1], color: "#b22222", w: 2 }]
+      });
+    }
+    function histBars(vals, xmax, nb, color) {
+      var w = xmax / nb, cnt = new Float64Array(nb), x0 = [], x1 = [], y = [];
+      vals.forEach(function (v) { var b = Math.floor(v / w); if (b >= 0 && b < nb) cnt[b]++; });
+      for (var i = 0; i < nb; i++) { x0.push(i * w); x1.push((i + 1) * w); y.push(cnt[i] / (vals.length * w)); }
+      return { bars: { x0: x0, x1: x1, y: y, color: color }, ymax: Math.max.apply(null, y) };
+    }
+
+    // ---------- simulations ----------
+    function runNull() {
+      var n = parseInt(byId("nullN").value, 10), rng = makeRng(101), vals = [], rej = 0, R = 2000;
+      for (var k = 0; k < R; k++) {
+        var S = chiStats(secCounts(rng, n, 0));
+        vals.push(S.chi);
+        if (S.df > 0 && S.lp < Math.log(0.05)) rej++;
+      }
+      var df = 6, xmax = Math.max(chiCrit(df, 0.05) * 1.8, df + 4 * Math.sqrt(2 * df)), hb = histBars(vals, xmax, 50, "#cfc9bb");
+      var crit = chiCrit(df, 0.05);
+      var xs = linspace(0.001, xmax, 300);
+      plot("pNull", {
+        xmin: 0, xmax: xmax, ymin: 0, ymax: Math.max(hb.ymax, 0.13) * 1.1, xlabel: "chi2", bars: [hb.bars],
+        lines: [{ x: xs, y: xs.map(function (x) { return chiPdf(x, df); }), color: "#b22222", w: 1.8 }, { x: [crit, crit], y: [0, 1], color: "#555", dash: [4, 4], w: 1 }]
+      });
+      var mean = vals.reduce(function (a, b) { return a + b; }, 0) / R, v = 0;
+      vals.forEach(function (x) { v += (x - mean) * (x - mean); });
+      byId("nullRes").innerHTML = R + " logs of " + n + " records: mean of &chi;&sup2; = " + mean.toFixed(3) + " (theory df = 6), variance = " + (v / (R - 1)).toFixed(3) +
+        " (theory 2 df = 12), rejected at &alpha; = 0.05: " + pct(rej / R) + " (theory 5 %). The dashed line is the critical value " + crit.toFixed(2) + ".";
+    }
+
+    function runPerm() {
+      if (!CUR) return;
+      var D = CUR.D, S = CUR.S, rng = makeRng(202), R = 2000, f = D.fi.slice(), vals = [], ge = 0;
+      for (var k = 0; k < R; k++) {
+        shuffleInPlace(rng, f);
+        var N = D.xs.map(function () { return D.fs.map(function () { return 0; }); });
+        for (var t = 0; t < f.length; t++) N[D.xi[t]][f[t]]++;
+        var c = chiStats(N).chi; vals.push(c); if (c >= S.chi - 1e-9) ge++;
+      }
+      var crit = chiCrit(S.df, CUR.alpha), xmax = Math.max(crit * 1.8, S.df + 4 * Math.sqrt(2 * S.df), 8);
+      drawChi("pPerm", S.df, crit, S.chi, Object.assign(histBars(vals, xmax, 50, "#cfc9bb"), { lineColor: "#1d1d1b" }));
+      byId("permRes").innerHTML = "permutation p-value = " + ge + "/" + R + " = " + (ge / R).toFixed(4) + (ge === 0 ? " (that is, &lt; 1/" + R + ")" : "") +
+        ", &chi;&sup2; approximation p-value = " + fmtP(S.lp) + ". Largest &chi;&sup2; among the permutations: " + Math.max.apply(null, vals).toFixed(2) + ", observed: " + S.chi.toFixed(2) + ".";
+    }
+
+    function runPower() {
+      var rng = makeRng(303), ss = [0, 0.1, 0.2, 0.3, 0.5], ns = [50, 200, 500, 2000], R = 500, la = Math.log(0.05);
+      var h = "<tr><th>s \\ records</th>" + ns.map(function (n) { return "<th>n = " + n + "</th>"; }).join("") + "<th>V of the population table</th></tr>";
+      ss.forEach(function (s) {
+        h += "<tr><td>s = " + s + "</td>";
+        ns.forEach(function (n) {
+          var rej = 0;
+          for (var k = 0; k < R; k++) { var S = chiStats(secCounts(rng, n, s)); if (S.df > 0 && S.lp < la) rej++; }
+          h += "<td>" + (rej / R).toFixed(3) + "</td>";
+        });
+        // V of the population: expected counts of a very large log
+        var P = SEC.xs.map(function (x, i) { return SEC.qt[i].map(function (v, j) { return 1e6 * SEC.px[i] * ((1 - s) * SEC.q[j] + s * v); }); });
+        h += "<td>" + chiStats(P).V.toFixed(3) + "</td></tr>";
+      });
+      byId("tPow").innerHTML = h;
+    }
+
+    function scaleTable() {
+      var N = CUR.D.N, h = "<tr><th>counts &times;</th><th>n</th><th>&chi;&sup2;</th><th>p-value</th><th>Cram&eacute;r's V</th></tr>";
+      [0.1, 0.25, 1, 4, 10].forEach(function (f) {
+        var S = chiStats(N.map(function (row) { return row.map(function (v) { return v * f; }); }));
+        h += "<tr><td>" + f + "</td><td>" + Math.round(S.n) + "</td><td>" + S.chi.toFixed(2) + "</td><td>" + fmtP(S.lp) + "</td><td>" + S.V.toFixed(3) + "</td></tr>";
+      });
+      byId("tScale").innerHTML = h;
+    }
+
+    function ucb() {
+      var h = "<tr><th>department</th><th>men: applied</th><th>admitted</th><th>women: applied</th><th>admitted</th><th>&chi;&sup2; (df = 1)</th><th>p-value</th><th>V</th></tr>";
+      var rows = UCB.d.map(function (d, k) { return [UCB.depts[k], d]; }), agg = ucbTable(UCB.d), sig = [];
+      rows.push(["all six", [agg[0][0], agg[0][1], agg[1][0], agg[1][1]]]);
+      rows.forEach(function (r) {
+        var d = r[1], S = chiStats([[d[0], d[1]], [d[2], d[3]]]), men = d[0] + d[1], wom = d[2] + d[3];
+        if (S.lp < Math.log(0.05)) sig.push(r[0]);
+        h += "<tr><td>" + r[0] + "</td><td>" + men + "</td><td>" + pct(d[0] / men) + "</td><td>" + wom + "</td><td>" + pct(d[2] / wom) + "</td><td>" + S.chi.toFixed(2) +
+          "</td><td>" + fmtP(S.lp) + "</td><td>" + S.V.toFixed(3) + "</td></tr>";
+      });
+      byId("tUcb").innerHTML = h;
+      var A = UCB.d[0];
+      byId("ucbText").innerHTML = "In the aggregated table (last row) the difference is enormous and the test rejects independence with a p-value of " +
+        fmtP(chiStats(agg).lp) + ". Inside the departments the picture changes: the only significant difference at &alpha; = 0.05 is in " +
+        sig.filter(function (s) { return s !== "all six"; }).join(", ") + ", and it is in favour of women (" + pct(A[2] / (A[2] + A[3])) + " against " + pct(A[0] / (A[0] + A[1])) +
+        "). In the other departments the admission rates of men and women are close and the data are compatible with independence. This reversal is Simpson's paradox.";
+    }
+
+    byId("dsSel").onchange = fillRecords;
+    byId("secN").onchange = fillRecords; byId("secS").onchange = fillRecords; byId("seed").onchange = fillRecords;
+    byId("alpha").onchange = run;
+    byId("runBtn").onclick = function () { run(); runPerm(); };
+    byId("nullBtn").onclick = runNull; byId("nullN").onchange = runNull;
+    byId("permBtn").onclick = runPerm;
+    byId("powBtn").onclick = runPower;
+
+    fillRecords(); runPerm(); runNull(); runPower(); ucb();
+  </script>
+</body>
+
+</html>

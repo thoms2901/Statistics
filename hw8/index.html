@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HW8 - Modes of convergence, LLN and CLT; conditional probability and Bayes</title>
+  <style>
+    body {
+      margin: 0;
+      background: #fbfaf6;
+      color: #1d1d1b;
+      font: 17px/1.55 Georgia, "Times New Roman", serif;
+    }
+
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 28px 18px 80px;
+    }
+
+    header {
+      border-bottom: 2px solid #1d1d1b;
+      padding-bottom: 10px;
+      margin-bottom: 26px;
+    }
+
+    header .course {
+      font: 13px/1.4 "Courier New", monospace;
+      color: #555;
+    }
+
+    h1 {
+      font-size: 30px;
+      line-height: 1.2;
+      margin: 6px 0 8px;
+      font-weight: normal;
+    }
+
+    header .who {
+      font-size: 15px;
+      color: #444;
+    }
+
+    h2 {
+      font-size: 21px;
+      font-weight: normal;
+      margin: 42px 0 10px;
+      border-bottom: 1px solid #c9c5bb;
+      padding-bottom: 3px;
+    }
+
+    h3 {
+      font-size: 17px;
+      margin: 24px 0 6px;
+      font-style: italic;
+      font-weight: normal;
+    }
+
+    code,
+    .mono,
+    td,
+    th,
+    input,
+    select,
+    button,
+    textarea {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 14px;
+    }
+
+    code {
+      background: #efece4;
+      padding: 0 3px;
+      word-break: break-all;
+    }
+
+    a {
+      color: #1a4f9c;
+    }
+
+    table {
+      border-collapse: collapse;
+      margin: 8px 0 14px;
+    }
+
+    td,
+    th {
+      border: 1px solid #b9b4a8;
+      padding: 4px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #efece4;
+      font-weight: normal;
+    }
+
+    .controls {
+      margin: 10px 0;
+      padding: 10px 12px;
+      border: 1px dashed #a8a397;
+      background: #f4f2ec;
+    }
+
+    .controls label {
+      display: block;
+      margin: 4px 0;
+    }
+
+    .controls .inline label {
+      display: inline;
+      margin-right: 14px;
+    }
+
+    textarea,
+    input[type=text] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 4px;
+      border: 1px solid #999;
+      background: #fff;
+    }
+
+    input[type=number] {
+      width: 90px;
+    }
+
+    button {
+      padding: 3px 10px;
+      cursor: pointer;
+      background: #fff;
+      border: 1px solid #555;
+      margin-top: 4px;
+    }
+
+    button:hover {
+      background: #eee;
+    }
+
+    .warn {
+      color: #8b1e1e;
+      font-size: 14px;
+    }
+
+    .result {
+      font-family: "Courier New", monospace;
+      font-size: 14.5px;
+      border: 1px solid #ddd8cc;
+      padding: 6px 12px;
+      background: #fff;
+      margin: 10px 0;
+      word-break: break-all;
+    }
+
+    .steps {
+      border: 1px solid #ddd8cc;
+      background: #fff;
+    }
+
+    .steps .s {
+      padding: 6px 10px;
+      border-bottom: 1px dotted #ccc;
+    }
+
+    .steps .s:last-child {
+      border-bottom: 0;
+    }
+
+    .steps .lbl {
+      font-size: 14px;
+      color: #8b1e1e;
+    }
+
+    .steps .val {
+      font-family: "Courier New", monospace;
+      font-size: 13.5px;
+      word-break: break-all;
+    }
+
+    .flow {
+      font-family: "Courier New", monospace;
+      font-size: 14px;
+      line-height: 1.5;
+      background: #fff;
+      border: 1px solid #ddd8cc;
+      padding: 10px 14px;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    figure {
+      margin: 16px 0;
+    }
+
+    figcaption {
+      font-size: 14px;
+      color: #555;
+      margin-top: 4px;
+    }
+
+    canvas {
+      max-width: 100%;
+      display: block;
+      background: #fff;
+      border: 1px solid #ddd8cc;
+    }
+
+    .note {
+      font-size: 15px;
+      color: #444;
+    }
+
+    .tablewrap {
+      overflow-x: auto;
+    }
+
+    dl dt {
+      font-weight: bold;
+      margin-top: 14px;
+    }
+
+    dl dd {
+      margin: 2px 0 0 0;
+    }
+
+    footer {
+      margin-top: 60px;
+      border-top: 1px solid #c9c5bb;
+      padding-top: 8px;
+      font-size: 14px;
+      color: #555;
+    }
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 12px;
+    }
+
+    @media (max-width: 640px) {
+      .grid2 { grid-template-columns: 1fr; }
+    }
+
+    .grid2 figure { margin: 4px 0; }
+    select { padding: 2px; }
+  </style>
+
+<body>
+  <main>
+    <header>
+      <div class="course">Statistics, MSc Cybersecurity, Sapienza, a.y. 2026/27, homework 8</div>
+      <h1>Modes of convergence, LLN and CLT; conditional probability and Bayes</h1>
+      <div class="who">November 2026</div>
+    </header>
+
+    <p>Part 1 defines the four ways in which a sequence of random variables can converge, proves the implications
+      between them, shows with counterexamples that the other implications are false, and uses them to state
+      precisely the Law of Large Numbers and the Central Limit Theorem (including where the &radic;n comes from).
+      Part 2 is about conditional probability: Bayes' theorem, the base-rate problem of intrusion detection, and
+      Bayesian inference for a proportion.</p>
+
+    <h2>Part 1. Modes of convergence</h2>
+
+    <h3>1.1 Definitions</h3>
+    <p>X<sub>1</sub>, X<sub>2</sub>, &hellip; and X are random variables on the same probability space (except for
+      the last mode, which only looks at distributions).</p>
+    <dl>
+      <dt>Almost sure (a.s.)</dt>
+      <dd>P({&omega; : X<sub>n</sub>(&omega;) &rarr; X(&omega;)}) = 1. For almost every outcome, the sequence of
+        numbers X<sub>n</sub>(&omega;) converges. It is a statement about each whole path.</dd>
+      <dt>In probability</dt>
+      <dd>for every &epsilon; &gt; 0, P(|X<sub>n</sub> &minus; X| &gt; &epsilon;) &rarr; 0. At each large n, a
+        large deviation is unlikely, but the paths may still have rare deviations at later times.</dd>
+      <dt>In mean square (L&sup2;)</dt>
+      <dd>E[(X<sub>n</sub> &minus; X)&sup2;] &rarr; 0. The average size of the error goes to 0.</dd>
+      <dt>In distribution</dt>
+      <dd>F<sub>n</sub>(x) &rarr; F(x) at every x where F is continuous. Only the laws converge; X<sub>n</sub> and X
+        need not even be defined together.</dd>
+    </dl>
+
+    <h3>1.2 Implications and their proofs</h3>
+    <div class="flow">a.s.  ==>  in probability  ==>  in distribution
+L^2   ==>  in probability
+in distribution to a constant c  ==>  in probability to c</div>
+    <p><b>L&sup2; &rArr; probability.</b> By Markov's inequality applied to (X<sub>n</sub> &minus; X)&sup2;
+      (HW11): P(|X<sub>n</sub> &minus; X| &gt; &epsilon;) &le; E[(X<sub>n</sub> &minus; X)&sup2;]/&epsilon;&sup2;
+      &rarr; 0.</p>
+    <p><b>a.s. &rArr; probability.</b> Let A<sub>n</sub> = {sup<sub>k&ge;n</sub> |X<sub>k</sub> &minus; X| &gt;
+      &epsilon;}. The A<sub>n</sub> decrease, and their intersection is contained in the set where X<sub>n</sub>
+      does not converge to X, which has probability 0. By continuity of probability P(A<sub>n</sub>) &rarr; 0, and
+      P(|X<sub>n</sub> &minus; X| &gt; &epsilon;) &le; P(A<sub>n</sub>). So a.s. convergence is the same as
+      P(sup<sub>k&ge;n</sub> |X<sub>k</sub> &minus; X| &gt; &epsilon;) &rarr; 0, a condition on the whole tail of the
+      path, while convergence in probability only looks at one n at a time.</p>
+    <p><b>Probability &rArr; distribution.</b> For every &epsilon; &gt; 0, if X<sub>n</sub> &le; x then either
+      X &le; x + &epsilon; or |X<sub>n</sub> &minus; X| &gt; &epsilon;, so F<sub>n</sub>(x) &le; F(x + &epsilon;) +
+      P(|X<sub>n</sub> &minus; X| &gt; &epsilon;). In the same way F(x &minus; &epsilon;) &le; F<sub>n</sub>(x) +
+      P(|X<sub>n</sub> &minus; X| &gt; &epsilon;). Letting n &rarr; &infin; and then &epsilon; &rarr; 0, at a
+      continuity point of F we get F<sub>n</sub>(x) &rarr; F(x).</p>
+    <p><b>Distribution to a constant &rArr; probability.</b> If X = c, F jumps from 0 to 1 at c, and
+      P(|X<sub>n</sub> &minus; c| &gt; &epsilon;) &le; F<sub>n</sub>(c &minus; &epsilon;) + 1 &minus;
+      F<sub>n</sub>(c + &epsilon;) &rarr; 0 + 1 &minus; 1 = 0.</p>
+
+    <h3>1.3 Counterexamples</h3>
+    <p>The tool for a.s. convergence of events is the <b>Borel&ndash;Cantelli lemma</b>: if &Sigma;
+      P(A<sub>n</sub>) &lt; &infin;, then with probability 1 only finitely many A<sub>n</sub> happen; if the
+      A<sub>n</sub> are independent and &Sigma; P(A<sub>n</sub>) = &infin;, then with probability 1 infinitely many
+      happen.</p>
+    <div class="tablewrap">
+      <table>
+        <tr>
+          <th>sequence (limit 0, except (d))</th>
+          <th>a.s.</th>
+          <th>prob.</th>
+          <th>L&sup2;</th>
+          <th>distr.</th>
+          <th>why</th>
+        </tr>
+        <tr>
+          <td>(a) X<sub>n</sub> ~ Bernoulli(1/n), independent</td>
+          <td>no</td>
+          <td>yes</td>
+          <td>yes</td>
+          <td>yes</td>
+          <td>E X<sub>n</sub>&sup2; = 1/n &rarr; 0, but &Sigma; 1/n = &infin;: X<sub>n</sub> = 1 infinitely often</td>
+        </tr>
+        <tr>
+          <td>(b) X<sub>n</sub> ~ Bernoulli(1/n&sup2;), independent</td>
+          <td>yes</td>
+          <td>yes</td>
+          <td>yes</td>
+          <td>yes</td>
+          <td>&Sigma; 1/n&sup2; &lt; &infin;: only finitely many ones</td>
+        </tr>
+        <tr>
+          <td>(c) X<sub>n</sub> = n&middot;1{U &lt; 1/n}, U ~ U(0, 1)</td>
+          <td>yes</td>
+          <td>yes</td>
+          <td>no</td>
+          <td>yes</td>
+          <td>X<sub>n</sub> = 0 for all n &gt; 1/U, but E X<sub>n</sub>&sup2; = n&sup2;/n = n</td>
+        </tr>
+        <tr>
+          <td>(d) X<sub>n</sub> = Z, limit X = &minus;Z, Z ~ N(0, 1)</td>
+          <td>no</td>
+          <td>no</td>
+          <td>no</td>
+          <td>yes</td>
+          <td>same law N(0, 1), but |X<sub>n</sub> &minus; X| = 2|Z| does not shrink</td>
+        </tr>
+      </table>
+    </div>
+    <p>(a) against (b) is the difference between "in probability" and "a.s.": in both cases P(X<sub>n</sub> = 1)
+      &rarr; 0, but in (a) the ones keep coming, so no path settles at 0. For independent ones the probability that
+      some X<sub>k</sub> with n &le; k &le; N equals 1 can be computed exactly:</p>
+    <div class="flow">(a)  1 - prod_{k=n..N} (1 - 1/k)   = 1 - (n - 1)/N                 -> 1  as N -> inf, for every n
+(b)  1 - prod_{k=n..N} (1 - 1/k^2) = 1 - (n - 1)(N + 1)/(n N)      -> 1/n  -> 0</div>
+    <p>(the products telescope: 1 &minus; 1/k = (k &minus; 1)/k and 1 &minus; 1/k&sup2; = (k &minus; 1)(k + 1)/k&sup2;).
+      The simulation runs 2000 paths up to N = 10000:</p>
+    <div class="controls"><button id="bcBtn">simulate</button> <span class="note" id="bcInfo"></span></div>
+    <figure><canvas id="pBC" width="740" height="230"></canvas>
+      <figcaption>Fig. 1. Against n (log scale): P(X<sub>n</sub> = 1) (dashed) and P(some X<sub>k</sub> = 1 with
+        n &le; k &le; 10000) (solid: exact, dots: simulation), for (a) in black and (b) in red.</figcaption>
+    </figure>
+    <p>For (a) the probability of a later 1 stays high whatever n is (it goes to 1 if the horizon grows), while for
+      (b) it goes to 0 like 1/n. In (c), on the contrary, every path is eventually 0 (after n = 1/U), but the rare
+      paths that are not yet 0 have a huge value n, which keeps E X<sub>n</sub>&sup2; = n growing. The mean square
+      error is dominated by rare large errors, the a.s. behaviour ignores them.</p>
+    <div class="tablewrap">
+      <table id="tSpike"></table>
+    </div>
+
+    <h3>1.4 Law of Large Numbers</h3>
+    <p>X<sub>1</sub>, X<sub>2</sub>, &hellip; i.i.d. with mean &mu;, X&#772;<sub>n</sub> = (X<sub>1</sub> + &hellip;
+      + X<sub>n</sub>)/n.</p>
+    <ul>
+      <li><b>L&sup2; LLN</b>: if &sigma;&sup2; &lt; &infin;, E[(X&#772;<sub>n</sub> &minus; &mu;)&sup2;] =
+        Var X&#772;<sub>n</sub> = &sigma;&sup2;/n &rarr; 0 (only uncorrelation is needed).</li>
+      <li><b>weak LLN</b>: X&#772;<sub>n</sub> &rarr; &mu; in probability. With finite variance it follows from the L&sup2;
+        version and Chebyshev, P(|X&#772;<sub>n</sub> &minus; &mu;| &gt; &epsilon;) &le; &sigma;&sup2;/(n&epsilon;&sup2;);
+        Khinchin's theorem shows that E|X| &lt; &infin; is enough.</li>
+      <li><b>strong LLN</b> (Kolmogorov): X&#772;<sub>n</sub> &rarr; &mu; a.s. if and only if E|X| &lt; &infin;. Each
+        single path of averages converges.</li>
+    </ul>
+    <p>The strong law is what justifies using one long simulation (or one long log) to estimate a mean. Below, 20
+      paths of X&#772;<sub>n</sub> for four distributions: Exponential(1) (&mu; = 1), Bernoulli(0.3), Pareto with
+      &alpha; = 1.5 (&mu; = 3 but infinite variance) and Cauchy (no mean at all).</p>
+    <div class="controls"><button id="llnBtn">simulate</button></div>
+    <div class="grid2">
+      <figure><canvas id="lE" width="365" height="190"></canvas>
+        <figcaption>Exponential(1). Band &mu; &plusmn; 0.1.</figcaption>
+      </figure>
+      <figure><canvas id="lB" width="365" height="190"></canvas>
+        <figcaption>Bernoulli(0.3). Band &mu; &plusmn; 0.05.</figcaption>
+      </figure>
+      <figure><canvas id="lP" width="365" height="190"></canvas>
+        <figcaption>Pareto(&alpha; = 1.5), &mu; = 3, &sigma;&sup2; = &infin;. Band &mu; &plusmn; 0.5.</figcaption>
+      </figure>
+      <figure><canvas id="lC" width="365" height="190"></canvas>
+        <figcaption>Cauchy: no mean. Line at the median 0.</figcaption>
+      </figure>
+    </div>
+    <p class="note">Fig. 2. Running averages X&#772;<sub>n</sub> against n = 1 &hellip; 100000 (log scale).</p>
+    <p>The exponential and Bernoulli paths all enter the band and stay there. The Pareto paths also converge
+      (E|X| &lt; &infin;, so the strong law applies), but slowly and with sudden upward jumps when a very large
+      value arrives: without a finite variance there is no &sigma;/&radic;n rate. The Cauchy averages never settle:
+      X&#772;<sub>n</sub> has the same Cauchy distribution as a single X<sub>1</sub>, for every n, so averaging does not
+      help at all.</p>
+    <p><b>Weak against strong, numerically.</b> For Exponential(1) and &epsilon; = 0.05, over 1000 paths up to
+      N = 20000: the probability that X&#772;<sub>n</sub> is out of the band at time n, and the probability that it
+      is out at some time between n and N:</p>
+    <div class="tablewrap">
+      <table id="tWS"></table>
+    </div>
+    <p>The second probability is always larger, since it looks at the whole rest of the path, but it also goes to 0:
+      this is the strong law at work. Chebyshev's bound is valid but loose.</p>
+
+    <h3>1.5 Central Limit Theorem and the &radic;n</h3>
+    <p>For i.i.d. variables with 0 &lt; &sigma;&sup2; &lt; &infin;,</p>
+    <div class="flow">Z_n = sqrt(n) (Xbar_n - mu) / sigma = (S_n - n mu) / (sigma sqrt(n))   ->   N(0, 1)   in distribution</div>
+    <p><b>Why &radic;n.</b> The variance of a sum is the sum of the variances plus the covariances:</p>
+    <div class="flow">Var(S_n) = sum_i Var(X_i) + 2 sum_{i<j} Cov(X_i, X_j) = n sigma^2      (independent X_i)
+
+Var(S_n / n^a) = n^{1 - 2a} sigma^2   ->  inf (a < 1/2),   sigma^2 (a = 1/2),   0 (a > 1/2)</div>
+    <p>The standard deviation of the sum grows like &radic;n, not like n, because independent errors partially cancel.
+      Dividing by n (a = 1) gives the LLN, the spread goes to 0. Dividing by &radic;n (a = 1/2) is the only
+      normalisation that gives a non-trivial limit, and the CLT says that this limit is normal, whatever the
+      distribution of the X<sub>i</sub>. Practical consequence: to halve the error of an average one needs four
+      times as many data.</p>
+    <div class="controls"><button id="cltBtn">simulate</button></div>
+    <div class="grid2">
+      <figure><canvas id="c1" width="365" height="170"></canvas>
+        <figcaption id="cc1"></figcaption>
+      </figure>
+      <figure><canvas id="c2" width="365" height="170"></canvas>
+        <figcaption id="cc2"></figcaption>
+      </figure>
+      <figure><canvas id="c3" width="365" height="170"></canvas>
+        <figcaption id="cc3"></figcaption>
+      </figure>
+      <figure><canvas id="c4" width="365" height="170"></canvas>
+        <figcaption id="cc4"></figcaption>
+      </figure>
+    </div>
+    <p class="note">Fig. 3. Histograms of Z<sub>n</sub> for X ~ Exponential(1), 20000 samples each, and the N(0, 1)
+      density (red).</p>
+    <div class="tablewrap">
+      <table id="tClt"></table>
+    </div>
+    <p>The exponential is strongly skewed (skewness 2), and the skewness of Z<sub>n</sub> is 2/&radic;n: the
+      histogram becomes symmetric and normal, slowly. The maximum distance between the empirical CDF and &Phi;
+      decreases accordingly.</p>
+    <p><b>The CLT is only convergence in distribution.</b> Z<sub>n</sub> does not converge in probability to anything.
+      Write Z<sub>2n</sub> = (Z<sub>n</sub> + Z'<sub>n</sub>)/&radic;2, where Z'<sub>n</sub> is built from the second
+      half of the sample and is independent of Z<sub>n</sub>. Then Var(Z<sub>2n</sub> &minus; Z<sub>n</sub>) =
+      (1 &minus; 1/&radic;2)&sup2; + 1/2 = 2 &minus; &radic;2 &asymp; 0.586 for every n: consecutive terms do not get
+      closer, while the averages X&#772;<sub>2n</sub> &minus; X&#772;<sub>n</sub> do go to 0. In the simulation
+      (2000 samples):</p>
+    <div class="tablewrap">
+      <table id="tZ2"></table>
+    </div>
+
+    <h3>1.6 Without independence the &radic;n is lost</h3>
+    <p>If the X<sub>i</sub> all have correlation &rho; &gt; 0 with each other (for example logs from machines that
+      share the same attacker or the same network problem), the covariance terms no longer vanish:</p>
+    <div class="flow">Var(Xbar_n) = sigma^2 / n + (n - 1) rho sigma^2 / n   ->   rho sigma^2 > 0</div>
+    <p>The error of the average stops decreasing: no number of correlated observations can beat the common part. I
+      simulate X<sub>i</sub> = &radic;&rho; Z<sub>0</sub> + &radic;(1 &minus; &rho;) Z<sub>i</sub> with independent
+      N(0, 1) variables, which has exactly correlation &rho; (1000 repetitions):</p>
+    <div class="controls"><button id="corrBtn">simulate</button></div>
+    <figure><canvas id="pCorr" width="740" height="230"></canvas>
+      <figcaption>Fig. 4. Standard deviation of X&#772;<sub>n</sub> against n, both axes logarithmic: &rho; = 0 (black),
+        &rho; = 0.01 (blue), &rho; = 0.1 (red). Dots: simulation; lines: the formula above.</figcaption>
+    </figure>
+    <p>With &rho; = 0 the points follow the line of slope &minus;1/2 (&sigma;/&radic;n). With &rho; = 0.1 the
+      standard deviation stops at &radic;0.1 &asymp; 0.32 after a few tens of observations, and even a correlation
+      of 0.01 puts a floor at 0.1. The LLN and the CLT need independence (or at least a correlation that decays fast
+      enough, as in the OU process of HW11).</p>
+
+    <h2>Part 2. Conditional probability and Bayes</h2>
+
+    <h3>2.1 Conditional probability and Bayes' theorem</h3>
+    <p>For P(B) &gt; 0, P(A | B) = P(A &cap; B)/P(B): the probability of A when we only consider the outcomes in
+      which B happened. From the definition:</p>
+    <div class="flow">P(A and B) = P(A | B) P(B) = P(B | A) P(A)                                  (multiplication rule)
+P(B) = sum_i P(B | A_i) P(A_i)        for a partition A_1, A_2, ...       (total probability)
+
+P(A_i | B) = P(B | A_i) P(A_i) / sum_j P(B | A_j) P(A_j)                   (Bayes' theorem)</div>
+    <p>Bayes' theorem is just the multiplication rule written in the two orders, with P(B) expanded by total
+      probability. It turns P(B | A) (easy to measure: how a test behaves when we know the truth) into P(A | B) (what
+      we want: the truth given the test). The two are different, and confusing them is the "prosecutor's
+      fallacy".</p>
+
+    <h3>2.2 Intrusion detection and the base rate</h3>
+    <p>An IDS raises an alert. A = "the connection is an attack", with prior probability &pi; (the base rate). The
+      detector has sensitivity s = P(alert | attack) and false-positive rate f = P(alert | normal). Then</p>
+    <div class="flow">P(attack | alert) = s pi / (s pi + f (1 - pi))
+
+odds form:  P(attack | alert) / P(normal | alert) = (s / f) * pi / (1 - pi)
+            posterior odds = likelihood ratio * prior odds</div>
+    <div class="controls">
+      <span class="inline">
+        <label>base rate &pi; <input id="pi" type="number" value="0.001" min="0.000001" max="0.99" step="0.001"></label>
+        <label>sensitivity s <input id="sens" type="number" value="0.99" min="0.01" max="1" step="0.01"></label>
+        <label>false-positive rate f <input id="fpr" type="number" value="0.01" min="0.0001" max="0.99" step="0.005"></label>
+      </span> <button id="idsBtn">compute</button>
+    </div>
+    <div class="tablewrap">
+      <table id="tIds"></table>
+    </div>
+    <div class="result" id="idsRes"></div>
+    <figure><canvas id="pIds" width="740" height="230"></canvas>
+      <figcaption>Fig. 5. P(attack | k alerts) against the base rate &pi; (log scale), for k = 1 (black), 2 (blue),
+        3 (red) independent alerts, with the s and f above. The dashed line marks the current &pi;.</figcaption>
+    </figure>
+    <p>This is the <b>base-rate fallacy</b>: a detector that is right 99 % of the time sounds excellent, but if
+      attacks are 1 in 1000 connections, the 1 % of false alarms on the 999 normal connections is about 10 times more
+      than the true alarms, and most alerts are false. What matters is the ratio f(1 &minus; &pi;) : s&pi;, and with
+      a small &pi; the false-positive rate must be tiny. Combining evidence helps: if a second independent detector
+      also alerts, the posterior of the first step becomes the prior of the second, and the odds are multiplied
+      again by s/f. In practice the alerts of two detectors are rarely independent given the truth (they look at the
+      same traffic), and treating them as independent overstates the evidence.</p>
+
+    <h3>2.3 Bayesian inference for a proportion</h3>
+    <p>Now the unknown is a parameter: &theta; = the probability that an employee clicks on a phishing e-mail. In
+      the Bayesian approach &theta; is given a <b>prior</b> distribution &pi;(&theta;), the data enter through the
+      <b>likelihood</b> L(&theta;) = P(data | &theta;) (a function of &theta;, not a density), and Bayes' theorem gives
+      the <b>posterior</b>:</p>
+    <div class="flow">pi(theta | data) = L(theta) pi(theta) / integral L(t) pi(t) dt   proportional to   likelihood * prior</div>
+    <p>With k clicks out of n e-mails, L(&theta;) = C(n, k) &theta;<sup>k</sup>(1 &minus; &theta;)<sup>n&minus;k</sup>.
+      With a Beta(a, b) prior, &pi;(&theta;) &prop; &theta;<sup>a&minus;1</sup>(1 &minus; &theta;)<sup>b&minus;1</sup>:</p>
+    <div class="flow">pi(theta | k, n)  prop.  theta^{a + k - 1} (1 - theta)^{b + n - k - 1}     =>   Beta(a + k, b + n - k)
+
+E[theta | data] = (a + k) / (a + b + n) = w * a/(a + b) + (1 - w) * k/n,      w = (a + b)/(a + b + n)</div>
+    <p>The posterior is again a Beta (the Beta family is <b>conjugate</b> to the binomial): a acts as a number of
+      prior successes and b as prior failures. The posterior mean is a weighted average of the prior mean and the
+      observed proportion, and the weight of the prior, w, goes to 0 as n grows. Updating with the data all at once
+      or one e-mail at a time gives the same result, since the posterior after the first data is just the prior for
+      the next ones.</p>
+    <div class="controls">
+      <span class="inline">
+        <label>clicks k <input id="kk" type="number" value="6" min="0"></label>
+        <label>e-mails n <input id="nn" type="number" value="40" min="1"></label>
+      </span> <button id="betaBtn">compute</button>
+    </div>
+    <div class="tablewrap">
+      <table id="tBeta"></table>
+    </div>
+    <figure><canvas id="pBeta" width="740" height="230"></canvas>
+      <figcaption>Fig. 6. Posterior densities for the four priors (solid) and the priors (dotted): uniform (black),
+        Jeffreys (grey), sceptical (blue), confident (red). Dashed: the normalised likelihood.</figcaption>
+    </figure>
+    <p>With 40 e-mails the priors still matter: the confident prior Beta(20, 5), which expects a click rate of 80 %,
+      keeps the posterior far from the data. This is both the strength (prior knowledge can be used, for example
+      from other companies) and the weakness (the result depends on a choice) of the Bayesian approach.</p>
+    <p><b>What happens as n grows.</b> Data simulated with true &theta; = 0.15, posterior mean and 95 % credible
+      interval for the four priors:</p>
+    <div class="controls"><button id="seqBtn">simulate</button></div>
+    <figure><canvas id="pSeq" width="740" height="240"></canvas>
+      <figcaption>Fig. 7. Posterior mean (solid) and 95 % credible interval (dotted) against n (log scale), same colours
+        as Fig. 6. Grey: true &theta; = 0.15.</figcaption>
+    </figure>
+    <p>All the posteriors concentrate around the true value, and the influence of the prior disappears: this is the
+      Bernstein&ndash;von Mises theorem, the posterior becomes approximately N(&theta;&#770;, &theta;&#770;(1 &minus;
+      &theta;&#770;)/n), and the width of the interval decreases like 1/&radic;n. It connects the two parts of this
+      homework: the posterior mean is a consistent estimator, it converges in probability (and a.s.) to the true
+      &theta;, because of the LLN, at the &radic;n rate of the CLT. Only a prior that gives probability 0 to the true
+      value (Cromwell's rule) could prevent it.</p>
+    <p><b>Credible against confidence intervals.</b> A 95 % credible interval is a statement about &theta;, given the
+      data: "&theta; is in [l, u] with probability 0.95". A frequentist 95 % confidence interval is a statement about
+      the procedure: if the experiment were repeated, 95 % of the intervals would contain the fixed &theta;. With a
+      lot of data the two give practically the same numbers; with few data and an informative prior they can differ
+      a lot.</p>
+
+    <footer>The code is plain JavaScript inside this page. Random numbers: mulberry32 generator with fixed seeds,
+      normal values by Box&ndash;Muller. Beta quantiles are computed by numerical integration of the density on a
+      grid.</footer>
+  </main>
+
+  <script>
+    function byId(id) { return document.getElementById(id); }
+    function num(id) { return parseFloat(byId(id).value); }
+    function e3(v) { return v === 0 ? "0" : v.toExponential(2); }
+    function f4(v) { return Math.abs(v) >= 1e4 || (v !== 0 && Math.abs(v) < 1e-3) ? v.toExponential(3) : v.toFixed(4); }
+
+    // ---------- random numbers: mulberry32 with a seed, normal by Box-Muller ----------
+    function makeRng(seed) {
+      var a = seed >>> 0, spare = null;
+      function u() {
+        a = (a + 0x6D2B79F5) >>> 0;
+        var t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      }
+      function gauss() {
+        if (spare !== null) { var s = spare; spare = null; return s; }
+        var u1 = 1 - u(), u2 = u(), r = Math.sqrt(-2 * Math.log(u1));
+        spare = r * Math.sin(2 * Math.PI * u2);
+        return r * Math.cos(2 * Math.PI * u2);
+      }
+      return { u: u, gauss: gauss };
+    }
+
+    // ---------- normal CDF from HW6: power series for |x| < 3, continued fraction for the tails ----------
+    var SQ2PI = Math.sqrt(2 * Math.PI);
+    function phi(t) { return Math.exp(-t * t / 2) / SQ2PI; }
+    function cdfSeries(x) {
+      var z = x / Math.SQRT2, term = z, s = z;
+      for (var n = 1; n < 200; n++) {
+        term *= -z * z / n;
+        var add = term / (2 * n + 1);
+        s += add;
+        if (Math.abs(add) <= 1e-17 * Math.abs(s)) break;
+      }
+      return 0.5 + s / Math.sqrt(Math.PI);
+    }
+    function upperTail(x) { var d = x; for (var k = 80; k >= 1; k--) d = x + k / d; return phi(x) / d; }
+    function Phi(x) { if (Math.abs(x) < 3) return cdfSeries(x); return x > 0 ? 1 - upperTail(x) : upperTail(-x); }
+    function normTail(x) { return x >= 3 ? upperTail(x) : 1 - Phi(x); } // P(Z >= x)
+
+    // ---------- a small chart: lines, bands, bars and dots, linear or log axes ----------
+    function niceStep(r, n) {
+      var s = Math.pow(10, Math.floor(Math.log10(r / n))), f = r / n / s;
+      return s * (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10);
+    }
+    function lab(v) { var s = String(Number(v.toPrecision(4))); return s === "-0" ? "0" : s; }
+    function plot(id, o) {
+      var c = byId(id), g = c.getContext("2d"), W = c.width, H = c.height, L = 48, R = 12, B = 28, T = 10;
+      g.clearRect(0, 0, W, H); g.font = "11px Courier New"; g.lineWidth = 1; g.setLineDash([]);
+      var tx = o.logx ? Math.log10 : function (v) { return v; };
+      var ty = o.logy ? Math.log10 : function (v) { return v; };
+      var x0 = tx(o.xmin), x1 = tx(o.xmax), y0 = ty(o.ymin), y1 = ty(o.ymax);
+      function X(v) { return L + (tx(v) - x0) / (x1 - x0) * (W - L - R); }
+      function Y(v) { return H - B - (ty(v) - y0) / (y1 - y0) * (H - B - T); }
+      function ok(v) { return isFinite(v) && (!o.logy || v > 0); }
+      function hline(y) { g.strokeStyle = "#eee"; g.beginPath(); g.moveTo(L + 1, y); g.lineTo(W - R, y); g.stroke(); }
+      g.fillStyle = "#555";
+      if (o.logy) {
+        for (var e = Math.ceil(y0); e <= y1 + 1e-9; e++) { hline(Y(Math.pow(10, e))); g.fillText("1e" + e, 4, Y(Math.pow(10, e)) + 4); }
+      } else {
+        var st = niceStep(o.ymax - o.ymin, 5);
+        for (var iy = Math.ceil(o.ymin / st - 1e-9); iy * st <= o.ymax + st * 1e-6; iy++) { var v = iy * st; hline(Y(v)); g.fillText(lab(v), 4, Y(v) + 4); }
+      }
+      if (o.logx) {
+        for (var e2 = Math.ceil(x0); e2 <= x1 + 1e-9; e2++) { var s = lab(Math.pow(10, e2)); g.fillText(s, X(Math.pow(10, e2)) - 3 * s.length, H - B + 14); }
+      } else {
+        var sx = niceStep(o.xmax - o.xmin, 8);
+        for (var ix = Math.ceil(o.xmin / sx - 1e-9); ix * sx <= o.xmax + sx * 1e-6; ix++) { var w = ix * sx, s2 = lab(w); g.fillText(s2, X(w) - 3 * s2.length, H - B + 14); }
+      }
+      if (o.xlabel) g.fillText(o.xlabel, W - R - 7 * o.xlabel.length, H - 3);
+      g.strokeStyle = "#999"; g.beginPath(); g.moveTo(L, T); g.lineTo(L, H - B); g.lineTo(W - R, H - B); g.stroke();
+      g.save(); g.beginPath(); g.rect(L, T, W - L - R, H - B - T); g.clip();
+      (o.bars || []).forEach(function (b) {
+        g.fillStyle = b.color || "#cfc9bb";
+        for (var i = 0; i < b.y.length; i++) if (ok(b.y[i])) g.fillRect(X(b.x0[i]), Y(b.y[i]), X(b.x1[i]) - X(b.x0[i]) - 1, H - B - Y(b.y[i]));
+      });
+      (o.bands || []).forEach(function (b) {
+        g.strokeStyle = b.color; g.setLineDash([2, 3]);
+        [b.lo, b.hi].forEach(function (ys) { drawLine(b.x, ys); });
+        g.setLineDash([]);
+      });
+      function drawLine(xs, ys) {
+        g.beginPath(); var on = false;
+        for (var i = 0; i < xs.length; i++) {
+          if (!ok(ys[i])) { on = false; continue; }
+          if (!on) { g.moveTo(X(xs[i]), Y(ys[i])); on = true; } else g.lineTo(X(xs[i]), Y(ys[i]));
+        }
+        g.stroke();
+      }
+      (o.lines || []).forEach(function (l) {
+        g.strokeStyle = l.color; g.lineWidth = l.w || 1.4; g.setLineDash(l.dash || []);
+        drawLine(l.x, l.y); g.lineWidth = 1; g.setLineDash([]);
+      });
+      (o.dots || []).forEach(function (d) {
+        g.fillStyle = d.color; var r = d.r || 2;
+        for (var i = 0; i < d.x.length; i++) if (ok(d.y[i])) g.fillRect(X(d.x[i]) - r, Y(d.y[i]) - r, 2 * r, 2 * r);
+      });
+      g.restore();
+    }
+    function linspace(a, b, k) { var r = []; for (var i = 0; i < k; i++) r.push(a + (b - a) * i / (k - 1)); return r; }
+
+    // ---------- normal CDF (HW6) and log-gamma (HW7) ----------
+    var SQ2PI = Math.sqrt(2 * Math.PI);
+    function phi(t) { return Math.exp(-t * t / 2) / SQ2PI; }
+    function cdfSeries(x) {
+      var z = x / Math.SQRT2, term = z, s = z;
+      for (var n = 1; n < 200; n++) { term *= -z * z / n; var add = term / (2 * n + 1); s += add; if (Math.abs(add) <= 1e-17 * Math.abs(s)) break; }
+      return 0.5 + s / Math.sqrt(Math.PI);
+    }
+    function upperTail(x) { var d = x; for (var k = 80; k >= 1; k--) d = x + k / d; return phi(x) / d; }
+    function Phi(x) { if (Math.abs(x) < 3) return cdfSeries(x); return x > 0 ? 1 - upperTail(x) : upperTail(-x); }
+    var LC = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059,
+      12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+    function lgamma(z) {
+      if (z < 0.5) return Math.log(Math.PI / Math.abs(Math.sin(Math.PI * z))) - lgamma(1 - z);
+      z -= 1; var x = LC[0];
+      for (var i = 1; i < 9; i++) x += LC[i] / (z + i);
+      var t = z + 7.5;
+      return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+    }
+    function logspace(a, b, k) { return linspace(Math.log10(a), Math.log10(b), k).map(function (v) { return Math.pow(10, v); }); }
+    function logGrid(N, k) { // about k integer points between 1 and N, log spaced
+      var out = [], last = 0;
+      logspace(1, N, k).forEach(function (v) { var r = Math.round(v); if (r > last) { out.push(r); last = r; } });
+      return out;
+    }
+
+    // ================= Part 1 =================
+    function runBC() {
+      var rng = makeRng(81), M = 2000, N = 10000, lastA = new Int32Array(M), lastB = new Int32Array(M), t0 = performance.now();
+      for (var p = 0; p < M; p++) {
+        var la = 0, lb = 0;
+        for (var k = 1; k <= N; k++) { var u = rng.u(); if (u < 1 / k) la = k; if (u < 1 / (k * k)) lb = k; }
+        lastA[p] = la; lastB[p] = lb;
+      }
+      // note: (a) and (b) use the same uniforms, which is allowed since only their separate laws matter
+      var ns = logGrid(N, 40), sa = [], sb = [];
+      ns.forEach(function (n) { var ca = 0, cb = 0; for (var p = 0; p < M; p++) { if (lastA[p] >= n) ca++; if (lastB[p] >= n) cb++; } sa.push(ca / M); sb.push(cb / M); });
+      var nf = logspace(1, N, 200);
+      var exA = function (n) { return 1 - (Math.ceil(n) - 1) / N; }, exB = function (n) { n = Math.ceil(n); return 1 - (n - 1) * (N + 1) / (n * N); };
+      plot("pBC", {
+        xmin: 1, xmax: N, logx: true, logy: true, ymin: 1e-8, ymax: 1, xlabel: "n",
+        lines: [{ x: nf, y: nf.map(exA), color: "#1d1d1b" }, { x: nf, y: nf.map(exB), color: "#b22222" },
+        { x: nf, y: nf.map(function (n) { return 1 / n; }), color: "#1d1d1b", dash: [5, 4] }, { x: nf, y: nf.map(function (n) { return 1 / (n * n); }), color: "#b22222", dash: [5, 4] }],
+        dots: [{ x: ns, y: sa, color: "#1d1d1b" }, { x: ns, y: sb, color: "#b22222" }]
+      });
+      byId("bcInfo").textContent = M + " paths, " + (performance.now() - t0).toFixed(0) + " ms. (a) at n = 1000: simulated " + sa[ns.indexOf(nearest(ns, 1000))].toFixed(3) +
+        ", exact " + exA(nearest(ns, 1000)).toFixed(3) + "; (b) at n = 1000: simulated " + sb[ns.indexOf(nearest(ns, 1000))].toFixed(4) + ", exact " + exB(nearest(ns, 1000)).toFixed(4);
+      // (c) spike
+      var M2 = 100000, U = new Float64Array(M2), rng2 = makeRng(82);
+      for (var i = 0; i < M2; i++) U[i] = rng2.u();
+      var h = "<tr><th>(c), " + M2 + " values of U</th>" + [10, 100, 1000, 10000].map(function (n) { return "<th>n = " + n + "</th>"; }).join("") + "</tr>";
+      var rowsP = "<tr><td>P(X<sub>n</sub> &ne; 0): simulated / exact 1/n</td>", rowsM = "<tr><td>E X<sub>n</sub>&sup2;: simulated / exact n</td>", rowsS = "<tr><td>P(X<sub>k</sub> &ne; 0 for some k &ge; n)</td>";
+      [10, 100, 1000, 10000].forEach(function (n) {
+        var c = 0, s2 = 0;
+        for (var i = 0; i < M2; i++) if (U[i] < 1 / n) { c++; s2 += n * n; }
+        rowsP += "<td>" + (c / M2).toFixed(4) + " / " + (1 / n).toFixed(4) + "</td>";
+        rowsM += "<td>" + (s2 / M2).toFixed(1) + " / " + n + "</td>";
+        rowsS += "<td>" + (c / M2).toFixed(4) + "</td>";
+      });
+      byId("tSpike").innerHTML = h + rowsP + "</tr>" + rowsS + "</tr>" + rowsM + "</tr>";
+    }
+    function nearest(arr, v) { var b = arr[0]; arr.forEach(function (a) { if (Math.abs(a - v) < Math.abs(b - v)) b = a; }); return b; }
+
+    var DIST = {
+      E: { mu: 1, s: function (r) { return -Math.log(1 - r.u()); }, eps: 0.1, lo: 0, hi: 2.5 },
+      B: { mu: 0.3, s: function (r) { return r.u() < 0.3 ? 1 : 0; }, eps: 0.05, lo: 0, hi: 1 },
+      P: { mu: 3, s: function (r) { return Math.pow(1 - r.u(), -1 / 1.5); }, eps: 0.5, lo: 0, hi: 8 },
+      C: { mu: 0, s: function (r) { return Math.tan(Math.PI * (r.u() - 0.5)); }, eps: 0, lo: -6, hi: 6 }
+    };
+    function runLLN() {
+      var N = 100000, grid = logGrid(N, 120), rng = makeRng(83);
+      [["lE", "E"], ["lB", "B"], ["lP", "P"], ["lC", "C"]].forEach(function (pc) {
+        var D = DIST[pc[1]], lines = [];
+        for (var p = 0; p < 20; p++) {
+          var s = 0, r = 0, y = [];
+          for (var k = 1; k <= N; k++) { s += D.s(rng); if (k === grid[r]) { y.push(s / k); r++; } }
+          lines.push({ x: grid, y: y, color: "rgba(26,79,156,0.45)", w: 1 });
+        }
+        lines.push({ x: [1, N], y: [D.mu, D.mu], color: "#b22222", w: 1.2 });
+        var bands = D.eps ? [{ x: [1, N], lo: [D.mu - D.eps, D.mu - D.eps], hi: [D.mu + D.eps, D.mu + D.eps], color: "#b22222" }] : [];
+        plot(pc[0], { xmin: 1, xmax: N, logx: true, ymin: D.lo, ymax: D.hi, lines: lines, bands: bands, xlabel: "n" });
+      });
+      // weak against strong
+      var M = 1000, NN = 20000, eps = 0.05, last = new Int32Array(M), ns = [100, 300, 1000, 3000, 10000], outAt = ns.map(function () { return 0; });
+      for (var p = 0; p < M; p++) {
+        var s = 0, l = 0, j = 0;
+        for (var k = 1; k <= NN; k++) {
+          s += DIST.E.s(rng);
+          var out = Math.abs(s / k - 1) > eps;
+          if (out) l = k;
+          if (k === ns[j]) { if (out) outAt[j]++; j++; }
+        }
+        last[p] = l;
+      }
+      var h = "<tr><th>n</th><th>P(|X&#772;<sub>n</sub> &minus; 1| &gt; 0.05)</th><th>P(|X&#772;<sub>k</sub> &minus; 1| &gt; 0.05 for some n &le; k &le; 20000)</th><th>Chebyshev 1/(n&epsilon;&sup2;)</th></tr>";
+      ns.forEach(function (n, j) {
+        var c = 0; for (var p = 0; p < M; p++) if (last[p] >= n) c++;
+        h += "<tr><td>" + n + "</td><td>" + (outAt[j] / M).toFixed(3) + "</td><td>" + (c / M).toFixed(3) + "</td><td>" + Math.min(1, 1 / (n * eps * eps)).toFixed(3) + "</td></tr>";
+      });
+      byId("tWS").innerHTML = h;
+    }
+
+    function runCLT() {
+      var rng = makeRng(84), R = 20000, ns = [1, 4, 16, 64], h = "<tr><th>n</th><th>mean of Z<sub>n</sub></th><th>variance</th><th>skewness</th><th>theory 2/&radic;n</th><th>max |F<sub>emp</sub> &minus; &Phi;|</th></tr>";
+      ns.forEach(function (n, idx) {
+        var z = new Float64Array(R);
+        for (var r = 0; r < R; r++) { var s = 0; for (var i = 0; i < n; i++) s -= Math.log(1 - rng.u()); z[r] = (s - n) / Math.sqrt(n); }
+        var m = 0, v = 0, sk = 0; z.forEach(function (x) { m += x; }); m /= R;
+        z.forEach(function (x) { v += (x - m) * (x - m); sk += Math.pow(x - m, 3); }); v /= R - 1; sk = (sk / R) / Math.pow(v, 1.5);
+        var zs = Array.prototype.slice.call(z).sort(function (a, b) { return a - b; }), D = 0;
+        zs.forEach(function (x, i) { var F = Phi(x); D = Math.max(D, Math.abs((i + 1) / R - F), Math.abs(i / R - F)); });
+        h += "<tr><td>" + n + "</td><td>" + m.toFixed(4) + "</td><td>" + v.toFixed(4) + "</td><td>" + sk.toFixed(3) + "</td><td>" + (2 / Math.sqrt(n)).toFixed(3) + "</td><td>" + D.toFixed(4) + "</td></tr>";
+        var lo = -4, hi = 4, nb = 48, w = (hi - lo) / nb, cnt = new Float64Array(nb), x0 = [], x1 = [], y = [];
+        z.forEach(function (x) { var b = Math.floor((x - lo) / w); if (b >= 0 && b < nb) cnt[b]++; });
+        for (var b = 0; b < nb; b++) { x0.push(lo + b * w); x1.push(lo + (b + 1) * w); y.push(cnt[b] / (R * w)); }
+        var xs = linspace(lo, hi, 200);
+        plot("c" + (idx + 1), { xmin: lo, xmax: hi, ymin: 0, ymax: Math.max(0.45, Math.max.apply(null, y)) * 1.08, bars: [{ x0: x0, x1: x1, y: y }], lines: [{ x: xs, y: xs.map(phi), color: "#b22222", w: 1.6 }] });
+        byId("cc" + (idx + 1)).textContent = "n = " + n;
+      });
+      byId("tClt").innerHTML = h;
+      // Z_2n against Z_n
+      var R2 = 2000;
+      h = "<tr><th>n</th><th>Var(Z<sub>2n</sub> &minus; Z<sub>n</sub>)</th><th>theory 2 &minus; &radic;2</th><th>Var(X&#772;<sub>2n</sub> &minus; X&#772;<sub>n</sub>)</th><th>theory 1/(2n)</th></tr>";
+      [10, 100, 1000].forEach(function (n) {
+        var d1 = [], d2 = [];
+        for (var r = 0; r < R2; r++) {
+          var s1 = 0, s2 = 0;
+          for (var i = 0; i < n; i++) s1 -= Math.log(1 - rng.u());
+          for (var i2 = 0; i2 < n; i2++) s2 -= Math.log(1 - rng.u());
+          var zn = (s1 - n) / Math.sqrt(n), z2n = (s1 + s2 - 2 * n) / Math.sqrt(2 * n);
+          d1.push(z2n - zn); d2.push((s1 + s2) / (2 * n) - s1 / n);
+        }
+        h += "<tr><td>" + n + "</td><td>" + variance(d1).toFixed(4) + "</td><td>" + (2 - Math.SQRT2).toFixed(4) + "</td><td>" + variance(d2).toExponential(3) + "</td><td>" + (1 / (2 * n)).toExponential(3) + "</td></tr>";
+      });
+      byId("tZ2").innerHTML = h;
+    }
+    function variance(a) { var m = 0, v = 0; a.forEach(function (x) { m += x; }); m /= a.length; a.forEach(function (x) { v += (x - m) * (x - m); }); return v / (a.length - 1); }
+
+    function runCorr() {
+      var rng = makeRng(85), R = 1000, ns = [1, 3, 10, 30, 100, 300, 1000, 3000], rhos = [0, 0.01, 0.1], cols = ["#1d1d1b", "#1a4f9c", "#b22222"], dots = [], lines = [];
+      var nf = logspace(1, 3000, 100);
+      rhos.forEach(function (rho, ri) {
+        var sums = ns.map(function () { return []; });
+        for (var r = 0; r < R; r++) {
+          var z0 = rng.gauss(), s = 0, j = 0;
+          for (var k = 1; k <= 3000; k++) {
+            s += Math.sqrt(rho) * z0 + Math.sqrt(1 - rho) * rng.gauss();
+            if (k === ns[j]) { sums[j].push(s / k); j++; }
+          }
+        }
+        dots.push({ x: ns, y: sums.map(function (a) { return Math.sqrt(variance(a)); }), color: cols[ri], r: 3 });
+        lines.push({ x: nf, y: nf.map(function (n) { return Math.sqrt(1 / n + (n - 1) * rho / n); }), color: cols[ri] });
+      });
+      plot("pCorr", { xmin: 1, xmax: 3000, logx: true, logy: true, ymin: 0.01, ymax: 1.5, lines: lines, dots: dots, xlabel: "n" });
+    }
+
+    // ================= Part 2 =================
+    function runIDS() {
+      var pi = num("pi"), s = num("sens"), f = num("fpr"), M = 100000;
+      var att = pi * M, nor = (1 - pi) * M, tp = s * att, fp = f * nor;
+      var h = "<tr><th>out of " + M + " connections</th><th>alert</th><th>no alert</th><th>total</th></tr>" +
+        "<tr><td>attack</td><td>" + tp.toFixed(1) + "</td><td>" + (att - tp).toFixed(1) + "</td><td>" + att.toFixed(1) + "</td></tr>" +
+        "<tr><td>normal</td><td>" + fp.toFixed(1) + "</td><td>" + (nor - fp).toFixed(1) + "</td><td>" + nor.toFixed(1) + "</td></tr>" +
+        "<tr><td>total</td><td>" + (tp + fp).toFixed(1) + "</td><td>" + (M - tp - fp).toFixed(1) + "</td><td>" + M + "</td></tr>";
+      byId("tIds").innerHTML = h;
+      function post(p, k) { var o = Math.pow(s / f, k) * p / (1 - p); return o / (1 + o); }
+      byId("idsRes").innerHTML = "P(alert) = " + ((tp + fp) / M).toFixed(5) + ", P(attack | alert) = " + tp.toFixed(1) + " / " + (tp + fp).toFixed(1) + " = <b>" + (100 * post(pi, 1)).toFixed(2) +
+        " %</b><br>likelihood ratio s/f = " + (s / f).toFixed(1) + "; after 2 independent alerts " + (100 * post(pi, 2)).toFixed(2) + " %, after 3 alerts " + (100 * post(pi, 3)).toFixed(2) +
+        " %<br>P(attack | no alert) = " + (100 * (att - tp) / (M - tp - fp)).toExponential(2) + " %";
+      var ps = logspace(1e-5, 0.5, 200), cols = ["#1d1d1b", "#1a4f9c", "#b22222"];
+      plot("pIds", {
+        xmin: 1e-5, xmax: 0.5, logx: true, ymin: 0, ymax: 1, xlabel: "pi",
+        lines: [1, 2, 3].map(function (k) { return { x: ps, y: ps.map(function (p) { return post(p, k); }), color: cols[k - 1] }; }).concat([{ x: [pi, pi], y: [0, 1], color: "#777", dash: [4, 4], w: 1 }])
+      });
+    }
+
+    var PRIORS = [["uniform Beta(1, 1)", 1, 1, "#1d1d1b"], ["Jeffreys Beta(1/2, 1/2)", 0.5, 0.5, "#888"], ["sceptical Beta(2, 20)", 2, 20, "#1a4f9c"], ["confident Beta(20, 5)", 20, 5, "#b22222"]];
+    function betaPdf(x, a, b) { return Math.exp((a - 1) * Math.log(x) + (b - 1) * Math.log(1 - x) + lgamma(a + b) - lgamma(a) - lgamma(b)); }
+    function betaQuant(a, b, qs) { // quantiles by integrating the density on a fine grid (midpoint rule)
+      var G = 4000, cdf = 0, out = [], j = 0, h = 1 / G;
+      for (var i = 0; i < G && j < qs.length; i++) {
+        var add = betaPdf((i + 0.5) * h, a, b) * h;
+        while (j < qs.length && cdf + add >= qs[j]) { out.push((i + (qs[j] - cdf) / add) * h); j++; }
+        cdf += add;
+      }
+      while (out.length < qs.length) out.push(1);
+      return out;
+    }
+    function runBeta() {
+      var k = Math.round(num("kk")), n = Math.round(num("nn"));
+      if (k > n) { byId("tBeta").innerHTML = "<tr><td class='warn'>k must be at most n</td></tr>"; return; }
+      var h = "<tr><th>prior</th><th>prior mean</th><th>posterior</th><th>posterior mean</th><th>weight w of the prior</th><th>MAP</th><th>95 % credible interval</th></tr>";
+      var xs = linspace(0.001, 0.999, 400), lines = [], ymax = 0;
+      PRIORS.forEach(function (P) {
+        var a = P[1] + k, b = P[2] + n - k, q = betaQuant(a, b, [0.025, 0.975]), map = a > 1 && b > 1 ? (a - 1) / (a + b - 2) : NaN;
+        h += "<tr><td>" + P[0] + "</td><td>" + (P[1] / (P[1] + P[2])).toFixed(3) + "</td><td>Beta(" + a + ", " + b + ")</td><td>" + (a / (a + b)).toFixed(4) +
+          "</td><td>" + ((P[1] + P[2]) / (P[1] + P[2] + n)).toFixed(3) + "</td><td>" + (isNaN(map) ? "-" : map.toFixed(4)) + "</td><td>[" + q[0].toFixed(4) + ", " + q[1].toFixed(4) + "]</td></tr>";
+        var post = xs.map(function (x) { return betaPdf(x, a, b); }), pr = xs.map(function (x) { return betaPdf(x, P[1], P[2]); });
+        ymax = Math.max(ymax, Math.max.apply(null, post));
+        lines.push({ x: xs, y: post, color: P[3], w: 1.6 }, { x: xs, y: pr, color: P[3], dash: [2, 3], w: 1 });
+      });
+      lines.push({ x: xs, y: xs.map(function (x) { return betaPdf(x, k + 1, n - k + 1); }), color: "#2e7d32", dash: [7, 4] });
+      h += "<tr><td>observed proportion k/n</td><td></td><td></td><td>" + (k / n).toFixed(4) + "</td><td></td><td></td><td></td></tr>";
+      byId("tBeta").innerHTML = h;
+      plot("pBeta", { xmin: 0, xmax: 1, ymin: 0, ymax: ymax * 1.08, lines: lines, xlabel: "theta" });
+    }
+    function runSeq() {
+      var rng = makeRng(86), N = 2000, grid = logGrid(N, 40), k = 0, data = [], lines = [];
+      for (var i = 1; i <= N; i++) { if (rng.u() < 0.15) k++; data.push(k); }
+      PRIORS.forEach(function (P) {
+        var m = [], lo = [], hi = [];
+        grid.forEach(function (n) { var a = P[1] + data[n - 1], b = P[2] + n - data[n - 1], q = betaQuant(a, b, [0.025, 0.975]); m.push(a / (a + b)); lo.push(q[0]); hi.push(q[1]); });
+        lines.push({ x: grid, y: m, color: P[3], w: 1.6 }, { x: grid, y: lo, color: P[3], dash: [2, 3], w: 1 }, { x: grid, y: hi, color: P[3], dash: [2, 3], w: 1 });
+      });
+      lines.push({ x: [1, N], y: [0.15, 0.15], color: "#aaa", w: 2 });
+      plot("pSeq", { xmin: 1, xmax: N, logx: true, ymin: 0, ymax: 1, lines: lines, xlabel: "n" });
+    }
+
+    byId("bcBtn").onclick = runBC; byId("llnBtn").onclick = runLLN; byId("cltBtn").onclick = runCLT; byId("corrBtn").onclick = runCorr;
+    byId("idsBtn").onclick = runIDS; ["pi", "sens", "fpr"].forEach(function (id) { byId(id).onchange = runIDS; });
+    byId("betaBtn").onclick = runBeta; ["kk", "nn"].forEach(function (id) { byId(id).onchange = runBeta; });
+    byId("seqBtn").onclick = runSeq;
+
+    runBC(); runLLN(); runCLT(); runCorr(); runIDS(); runBeta(); runSeq();
+  </script>
+</body>
+
+</html>
